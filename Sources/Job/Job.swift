@@ -1,0 +1,24 @@
+public import SQL
+import SQL_Macros
+public import Time
+
+@Table("ledgerJobs")
+public struct Job: SQL.Table, Hashable, Sendable {
+    public let number: Int
+    public let text: String
+    @Column(as: Time.Instant.Offset<Time.Epoch.Unix, Time.Second>?.self) public let added: Time.Instant?
+    @Column(as: Time.Instant.Offset<Time.Epoch.Unix, Time.Second>?.self) public let opens: Time.Instant?
+
+    public init(number: Int, text: String, added: Time.Instant?, opens: Time.Instant? = nil) {
+        self.number = number
+        self.text = text
+        self.added = added
+        self.opens = opens
+    }
+}
+
+extension Job {
+    public func with(text: String) -> Job {
+        Job(number: number, text: text, added: added, opens: opens)
+    }
+}

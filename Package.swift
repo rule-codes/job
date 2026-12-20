@@ -1,0 +1,105 @@
+// swift-tools-version: 6.4
+
+import PackageDescription
+
+let package = Package(
+    name: "job",
+    platforms: [
+        .macOS(.v27),
+        .iOS(.v27),
+        .tvOS(.v27),
+        .watchOS(.v27),
+        .visionOS(.v27),
+    ],
+    products: [
+        .library(name: "Job", targets: ["Job"]),
+        .library(name: "Job Schema", targets: ["Job Schema"]),
+        .library(name: "Job Store", targets: ["Job Store"]),
+        .library(name: "Job Test Support", targets: ["Job Test Support"]),
+    ],
+    dependencies: [
+        .package(url: "https://github.com/rule-codes/sql", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-9075", branch: "main", traits: ["Interface"]),
+        .package(url: "https://github.com/rule-codes/time", branch: "main"),
+        .package(url: "https://github.com/rule-codes/interface", branch: "main"),
+        .package(url: "https://github.com/rule-codes/sqlite", branch: "main"),
+        .package(url: "https://github.com/rule-codes/postgresql", branch: "main", traits: ["Socket"]),
+    ],
+    targets: [
+        .target(
+            name: "Job",
+            dependencies: [
+                .product(name: "Interface", package: "interface"),
+                .product(name: "SQL", package: "sql"),
+                .product(name: "SQL Macros", package: "sql"),
+                .product(name: "Time", package: "time"),
+            ]
+        ),
+        .target(
+            name: "Job Schema",
+            dependencies: [
+                .product(name: "SQL", package: "sql"),
+                .product(name: "SQL Macros", package: "sql"),
+                .product(name: "SQL Migrations", package: "sql"),
+                .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075"),
+            ],
+            exclude: ["Migrations.lock"]
+        ),
+        .target(
+            name: "Job Store",
+            dependencies: [
+                .target(name: "Job"),
+                .target(name: "Job Schema"),
+                .product(name: "SQL", package: "sql"),
+                .product(name: "SQL Macros", package: "sql"),
+                .product(name: "SQL Migrations", package: "sql"),
+                .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075"),
+                .product(name: "Time", package: "time"),
+            ]
+        ),
+        .target(
+            name: "Job Test Support",
+            dependencies: [
+                .target(name: "Job"),
+                .target(name: "Job Schema"),
+                .target(name: "Job Store"),
+                .product(name: "SQL", package: "sql"),
+                .product(name: "SQL Migrations", package: "sql"),
+                .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075"),
+                .product(name: "Time", package: "time"),
+            ]
+        ),
+        .testTarget(
+            name: "Job Tests",
+            dependencies: [
+                .target(name: "Job"),
+                .target(name: "Job Schema"),
+                .target(name: "Job Test Support"),
+                .product(name: "SQL", package: "sql"),
+                .product(name: "SQL Migrations", package: "sql"),
+                .product(name: "SQL Test Support", package: "sql"),
+                .product(name: "SQLite", package: "sqlite"),
+                .product(name: "PostgreSQL", package: "postgresql"),
+                .product(name: "PostgreSQL Test Support", package: "postgresql"),
+                .product(name: "ISO 9075", package: "iso-9075"),
+                .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075"),
+                .product(name: "ISO 9075 Information Schema", package: "iso-9075"),
+            ]
+        ),
+    ],
+    swiftLanguageModes: [.v6]
+)
+
+for target in package.targets where ![.system, .binary, .plugin, .macro].contains(target.type) {
+    target.swiftSettings =
+        (target.swiftSettings ?? []) + [
+            .strictMemorySafety(),
+            .enableUpcomingFeature("ExistentialAny"),
+            .enableUpcomingFeature("InternalImportsByDefault"),
+            .enableUpcomingFeature("MemberImportVisibility"),
+            .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
+            .enableUpcomingFeature("InferIsolatedConformances"),
+            .enableExperimentalFeature("Lifetimes"),
+            .treatAllWarnings(as: .error),
+        ]
+}
