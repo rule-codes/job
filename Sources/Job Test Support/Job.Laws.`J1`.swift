@@ -30,12 +30,12 @@ extension Job.Laws {
     }
 
     public static func J2<Database>(_ f: Fixture<Database>, _ found: inout Found) async throws(Job.Refusal) {
-        async let first = f.result { () throws(Job.Refusal) in try await f.ledger.add(texts: ["One."], opens: nil) }
-        async let second = f.result { () throws(Job.Refusal) in try await f.ledger.add(texts: ["Two.", "Three."], opens: nil) }
+        async let first = f.result { () throws(Job.Refusal) in try await f.ledger.add(jobs: [Job.Wanted("One.")]) }
+        async let second = f.result { () throws(Job.Refusal) in try await f.ledger.add(jobs: [Job.Wanted("Two."), Job.Wanted("Three.")]) }
         let (added, more) = await (first, second)
         let together = try (added.get() + more.get()).map(\.number)
         found.expect(together.sorted() == [1, 2, 3], "jobs added at the same moment on an empty ledger do not each get a number of their own: \(together)")
-        let later = try await f.ledger.add(texts: ["Four.", "Five."], opens: nil).map(\.number)
+        let later = try await f.ledger.add(jobs: [Job.Wanted("Four."), Job.Wanted("Five.")]).map(\.number)
         let last = try await f.job("Six.").number
         found.expect(later == [4, 5] && last == 6, "jobs are not numbered in the order they are added: \(later), \(last)")
         async let a = f.result { () throws(Job.Refusal) in try await f.ask([1]) }
@@ -52,13 +52,13 @@ extension Job.Laws {
     }
 
     public static func J3<Database>(_ f: Fixture<Database>, _ found: inout Found) async throws(Job.Refusal) {
-        found.expect(await f.refuses { () throws(Job.Refusal) in try await f.ledger.add(texts: ["Kept.", ""], opens: nil) }, "an adding with an empty text is kept")
+        found.expect(await f.refuses { () throws(Job.Refusal) in try await f.ledger.add(jobs: [Job.Wanted("Kept."), Job.Wanted("")]) }, "an adding with an empty text is kept")
         found.expect(try await f.rows(of: Job.self) == 0, "a refused adding keeps a job")
         let job = try await f.job()
         let moment = f.now
         let refused = await f.refusal { () throws(Job.Refusal) in
             try await f.database.write(lifting: Job.Refusal.self) { c throws(Job.Refusal) in
-                _ = try Job.Write.add(["Added inside."], opens: nil, at: moment, on: c)
+                _ = try Job.Write.add([Job.Wanted("Added inside.")], at: moment, on: c)
                 _ = try Job.Write.claim(job.number, by: "one", minutes: nil, at: moment, on: c)
                 _ = try Job.Write.amend(job.number, by: "one", text: "Changed inside.", at: moment, on: c)
                 _ = try Job.Write.report(job.number, by: "one", outcome: .partial, summary: "Inside.", body: "", measures: [.init(name: "files", value: 1)], waits: .working("on"), at: moment, on: c)
@@ -83,7 +83,7 @@ extension Job.Laws {
         let read = try await f.status(job.number).job
         found.expect(read == job, "a job reads back otherwise than it was added: \(read)")
         for texts in [[], [""], [" \n"]] as [[String]] {
-            found.expect(await f.refuses { () throws(Job.Refusal) in try await f.ledger.add(texts: texts, opens: nil) }, "a job without a text is kept: \(texts)")
+            found.expect(await f.refuses { () throws(Job.Refusal) in try await f.ledger.add(jobs: texts.map { Job.Wanted($0) }) }, "a job without a text is kept: \(texts)")
         }
     }
 
@@ -98,6 +98,19 @@ extension Job.Laws {
         found.expect(try await f.status(later.number).waits.isEmpty, "a job does not open by itself at its time")
         found.expect(await f.refuses { () throws(Job.Refusal) in try await f.job(opens: f.now) }, "a time that does not lie after the adding is kept")
         found.expect(await f.refuses { () throws(Job.Refusal) in try await f.job(opens: f.now - .seconds(60)) }, "a time before the adding is kept")
+        let soon = f.now + .seconds(600)
+        let late = f.now + .seconds(7200)
+        let pair = try await f.ledger.add(jobs: [Job.Wanted("Soon.", opens: soon), Job.Wanted("Late.", opens: late)])
+        found.expect(pair.map(\.opens) == [soon, late], "jobs added in one adding do not each keep their own time: \(pair.map(\.opens))")
+        let read = (try await f.status(pair[0].number).waits, try await f.status(pair[1].number).waits)
+        found.expect(read.0 == [.date(soon)] && read.1 == [.date(late)], "jobs added in one adding do not each wait on their own time")
+        f.advance(minutes: 10)
+        let opened = (try await f.status(pair[0].number).waits, try await f.status(pair[1].number).waits)
+        found.expect(opened.0.isEmpty && opened.1 == [.date(late)], "a job added with another opens at the other's time")
+        found.expect(
+            await f.refuses { () throws(Job.Refusal) in try await f.ledger.add(jobs: [Job.Wanted("Kept."), Job.Wanted("Past.", opens: f.now)]) },
+            "an adding in which one time does not lie after it is kept"
+        )
     }
 
     public static func J6<Database>(_ f: Fixture<Database>, _ found: inout Found) async throws(Job.Refusal) {

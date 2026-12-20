@@ -55,7 +55,7 @@ extension Job.Laws.Fixture {
 
     @discardableResult
     public func job(_ text: String = "Do the work.", opens: Time.Instant? = nil) async throws(Job.Refusal) -> Job {
-        guard let job = try await ledger.add(texts: [text], opens: opens).first else { throw .notFound }
+        guard let job = try await ledger.add(jobs: [Job.Wanted(text, opens: opens)]).first else { throw .notFound }
         return job
     }
 

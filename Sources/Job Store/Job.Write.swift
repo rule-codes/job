@@ -26,16 +26,15 @@ extension Job.Write {
     }
 
     public static func add(
-        _ texts: [String],
-        opens: Time.Instant?,
+        _ wanted: [Job.Wanted],
         at m: Time.Instant,
         on c: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable
     ) throws(Job.Refusal) -> [Job] {
-        guard !texts.isEmpty else { throw .unreadable("an adding names at least one text") }
-        guard texts.allSatisfy({ !$0.allSatisfy(\.isWhitespace) }) else { throw .unreadable("a job has a text") }
-        if let opens, opens <= m { throw .unreadable("the time a job opens lies after its adding") }
-        let first = try reserve(on: c) { number in Job(number: number, text: texts[0], added: m, opens: opens) }
-        let jobs = texts.enumerated().map { offset, text in Job(number: first + offset, text: text, added: m, opens: opens) }
+        guard let head = wanted.first else { throw .unreadable("an adding names at least one job") }
+        guard wanted.allSatisfy({ !$0.text.allSatisfy(\.isWhitespace) }) else { throw .unreadable("a job has a text") }
+        guard wanted.allSatisfy({ $0.opens.map { $0 > m } ?? true }) else { throw .unreadable("the time a job opens lies after its adding") }
+        let first = try reserve(on: c) { number in Job(number: number, text: head.text, added: m, opens: head.opens) }
+        let jobs = wanted.enumerated().map { offset, job in Job(number: first + offset, text: job.text, added: m, opens: job.opens) }
         let rest = Array(jobs.dropFirst())
         if !rest.isEmpty { try Job.Refusal.database { () throws(ISO.`9075`.Error) in try Job.insert { rest }.execute(c) } }
         return jobs

@@ -1,12 +1,11 @@
 public import Interface
 public import SQL
-public import Time
 
 extension Job {
     @Interface(inputConformances: ["Swift.Equatable", "Swift.Sendable"])
     public struct Ledger: Ledger.Interface, Sendable {
         public protocol Interface {
-            func add(texts: [String], opens: Time.Instant?) async throws(Job.Refusal) -> [Job]
+            func add(jobs: [Job.Wanted]) async throws(Job.Refusal) -> [Job]
             func amend(job: Int, by: String, text: String) async throws(Job.Refusal) -> Job.Amendment
             func claim(job: Int, by: String, minutes: Int?) async throws(Job.Refusal) -> Job.Claim
             func release(job: Int?, by: String) async throws(Job.Refusal) -> [Job.Claim]

@@ -40,7 +40,7 @@ extension Job.Store {
 extension Job.Store {
     public var ledger: Job.Ledger {
         return Job.Ledger(
-            add: { i throws(Job.Refusal) in try await write { c, m throws(Job.Refusal) in try Job.Write.add(i.texts, opens: i.opens, at: m, on: c) } },
+            add: { i throws(Job.Refusal) in try await write { c, m throws(Job.Refusal) in try Job.Write.add(i.jobs, at: m, on: c) } },
             amend: { i throws(Job.Refusal) in try await write { c, m throws(Job.Refusal) in try Job.Write.amend(i.job, by: i.by, text: i.text, at: m, on: c) } },
             claim: { i throws(Job.Refusal) in try await write { c, m throws(Job.Refusal) in try Job.Write.claim(i.job, by: i.by, minutes: i.minutes, at: m, on: c) } },
             release: { i throws(Job.Refusal) in try await write { c, m throws(Job.Refusal) in try Job.Write.release(i.job, by: i.by, at: m, on: c) } },
