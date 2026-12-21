@@ -13,22 +13,24 @@ extension Job.Report {
 
 extension Job.Report.Waits: LosslessStringConvertible {
     public init?(_ description: String) {
-        let parts = description.split(separator: " ", maxSplits: 1).map(String.init)
-        guard parts.count == 2 else { return nil }
-        switch parts[0] {
+        guard let space = description.firstIndex(of: " ") else { return nil }
+        let kind = description[..<space]
+        let value = description[description.index(after: space)...]
+        guard !value.isEmpty else { return nil }
+        switch kind {
         case "job":
-            guard let number = Int(parts[1]) else { return nil }
+            guard let number = Int(value) else { return nil }
             self = .job(number)
 
         case "question":
-            guard let number = Int(parts[1]) else { return nil }
+            guard let number = Int(value) else { return nil }
             self = .question(number)
 
         case "date":
-            guard let seconds = Int64(parts[1]) else { return nil }
+            guard let seconds = Int64(value) else { return nil }
             self = .date(.init(secondsSinceUnixEpoch: seconds))
 
-        case "working": self = .working(parts[1])
+        case "working": self = .working(String(value))
         default: return nil
         }
     }
