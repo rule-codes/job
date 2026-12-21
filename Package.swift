@@ -15,10 +15,15 @@ let package = Package(
         .library(name: "Job", targets: ["Job"]),
         .library(name: "Job Schema", targets: ["Job Schema"]),
         .library(name: "Job Store", targets: ["Job Store"]),
+        .library(name: "Job API", targets: ["Job API"]),
         .library(name: "Job Test Support", targets: ["Job Test Support"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/rule-codes/sql", branch: "main"),
+        .package(url: "https://github.com/rule-codes/sql", branch: "main", traits: ["JSON"]),
+        .package(url: "https://github.com/rule-codes/json", branch: "main", traits: ["Macros", "Time"]),
+        .package(url: "https://github.com/rule-codes/http", branch: "main"),
+        .package(url: "https://github.com/rule-codes/http-router", branch: "main", traits: ["Interface", "JSON"]),
+        .package(url: "https://github.com/rule-codes/mcp", branch: "main", traits: ["Interface"]),
         .package(url: "https://github.com/rule-codes/iso-9075", branch: "main", traits: ["Interface"]),
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
         .package(url: "https://github.com/rule-codes/interface", branch: "main"),
@@ -30,9 +35,22 @@ let package = Package(
             name: "Job",
             dependencies: [
                 .product(name: "Interface", package: "interface"),
+                .product(name: "JSON", package: "json"),
+                .product(name: "JSON Macros", package: "json"),
+                .product(name: "JSON Time", package: "json"),
                 .product(name: "SQL", package: "sql"),
                 .product(name: "SQL Macros", package: "sql"),
                 .product(name: "Time", package: "time"),
+            ]
+        ),
+        .target(
+            name: "Job API",
+            dependencies: [
+                .target(name: "Job"),
+                .product(name: "HTTP", package: "http"),
+                .product(name: "HTTP Router", package: "http-router"),
+                .product(name: "HTTP Router Interface", package: "http-router"),
+                .product(name: "HTTP Router JSON", package: "http-router"),
             ]
         ),
         .target(
@@ -73,6 +91,14 @@ let package = Package(
             name: "Job Tests",
             dependencies: [
                 .target(name: "Job"),
+                .target(name: "Job API"),
+                .target(name: "Job Store"),
+                .product(name: "JSON", package: "json"),
+                .product(name: "HTTP", package: "http"),
+                .product(name: "HTTP Router", package: "http-router"),
+                .product(name: "HTTP Router Interface", package: "http-router"),
+                .product(name: "MCP", package: "mcp"),
+                .product(name: "MCP Interface", package: "mcp"),
                 .target(name: "Job Schema"),
                 .target(name: "Job Test Support"),
                 .product(name: "SQL", package: "sql"),

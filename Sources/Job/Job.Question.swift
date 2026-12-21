@@ -1,7 +1,11 @@
+public import JSON
+public import JSON_Macros
+internal import JSON_Time
 public import Time
 
 extension Job {
-    public struct Question: Hashable, Sendable {
+    @Coded
+    public struct Question: JSON.Coded, Hashable, Sendable {
         public let number: Int
         public let subject: String
         public let by: String

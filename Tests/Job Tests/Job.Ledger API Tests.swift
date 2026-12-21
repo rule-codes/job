@@ -1,0 +1,45 @@
+import HTTP
+import HTTP_Router_Interface
+import JSON
+import Job
+import Job_API
+import Job_Store
+import MCP
+import MCP_Interface
+import SQLite
+import Testing
+import Time
+
+@Suite(.timeLimit(.minutes(1))) struct `Job.Ledger API Tests` {
+    @Test func `each read sent through the transport equals the store's answer called directly`() async throws {
+        let store = Job.Store(try SQLite.Database(configuration: .init()), now: { Time.Instant(secondsSinceUnixEpoch: 1_800_000_000) })
+        try await store.install()
+        let ledger = store.ledger
+        let jobs = try await ledger.add(jobs: [Job.Wanted("Write the page"), Job.Wanted("Revise the page")])
+        _ = try await ledger.claim(job: jobs[0].number, by: "writer", minutes: 60)
+        _ = try await ledger.report(job: jobs[1].number, by: "writer", outcome: .done, summary: "A draft", body: "The text.", measures: [], waits: nil)
+        let question = try await ledger.ask(subject: "tone", by: "writer", text: "Which tone?", jobs: [jobs[0].number])
+        for job in jobs.map(\.number) + [99] {
+            #expect(await HTTP.Law.answers(Job.Ledger.Status.self, .init(job: job), as: ledger))
+            #expect(await HTTP.Law.answers(Job.Ledger.Claims.self, .init(job: job, after: nil, limit: 5), as: ledger))
+            #expect(await HTTP.Law.answers(Job.Ledger.Reports.self, .init(job: job, after: nil, limit: 5), as: ledger))
+            #expect(await HTTP.Law.answers(Job.Ledger.Amendments.self, .init(job: job, after: nil, limit: 5), as: ledger))
+        }
+        #expect(await HTTP.Law.answers(Job.Ledger.Question.self, .init(number: question.number), as: ledger))
+        #expect(await HTTP.Law.answers(Job.Ledger.Questions.self, .init(open: true, after: nil, limit: 1), as: ledger))
+    }
+
+    @Test func `every operation of the ledger is one tool, named as the operation`() throws {
+        let store = Job.Store(try SQLite.Database(configuration: .init()), now: { Time.Instant(secondsSinceUnixEpoch: 1_800_000_000) })
+        let names = MCP.Server.Tool.tools(of: store.ledger).map(\.definition.name)
+        #expect(
+            names == ["add", "amend", "claim", "release", "report", "ask", "name", "answer", "end", "restate", "status", "amendments", "claims", "reports", "question", "questions"]
+        )
+    }
+
+    @Test func `a refusal reads back from its JSON`() throws {
+        for refusal: Job.Refusal in [.notFound, .held(by: "writer", until: Time.Instant(secondsSinceUnixEpoch: 1)), .unreadable("why"), .unavailable] {
+            #expect(try Job.Refusal.deserialize(refusal.json) == refusal)
+        }
+    }
+}

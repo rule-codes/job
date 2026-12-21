@@ -1,5 +1,9 @@
+public import JSON
+public import JSON_Macros
+
 extension Job {
-    public struct Measure: Hashable, Sendable {
+    @Coded
+    public struct Measure: JSON.Coded, Hashable, Sendable {
         public let name: String
         public let value: Int
 

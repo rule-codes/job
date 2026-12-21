@@ -1,8 +1,9 @@
 public import Interface
+import JSON_Macros
 public import SQL
 
 extension Job {
-    @Interface(inputConformances: ["Swift.Equatable", "Swift.Sendable"])
+    @Interface(inputConformances: ["Swift.Equatable", "Swift.Sendable", "JSON.Coded"], inputAttributes: "@Coded")
     public struct Ledger: Ledger.Interface, Sendable {
         public protocol Interface {
             func add(jobs: [Job.Wanted]) async throws(Job.Refusal) -> [Job]

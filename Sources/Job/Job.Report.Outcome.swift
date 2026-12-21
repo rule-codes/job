@@ -1,3 +1,5 @@
+public import JSON
+
 extension Job.Report {
     public enum Outcome: String, CaseIterable, Hashable, Sendable {
         case done
@@ -23,3 +25,5 @@ extension Job.Report.Outcome {
         }
     }
 }
+
+extension Job.Report.Outcome: JSON.Coded {}

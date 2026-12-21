@@ -1,3 +1,5 @@
+public import JSON
+
 extension Job {
     public enum Standing: String, CaseIterable, Hashable, Sendable {
         case open
@@ -12,3 +14,5 @@ extension Job {
         }
     }
 }
+
+extension Job.Standing: JSON.Coded {}

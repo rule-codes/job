@@ -1,10 +1,14 @@
+public import JSON
+public import JSON_Macros
+internal import JSON_Time
 public import SQL
 import SQL_Macros
 public import Time
 
 extension Job {
     @Table("ledgerClaims")
-    public struct Claim: SQL.Table, Hashable, Sendable {
+    @Coded
+    public struct Claim: SQL.Table, JSON.Coded, Hashable, Sendable {
         public let job: Int
         public let number: Int
         public let by: String

@@ -1,3 +1,5 @@
+public import Coder
+public import JSON
 public import Time
 
 extension Job.Report {
@@ -38,5 +40,19 @@ extension Job.Report.Waits: LosslessStringConvertible {
         case .date(let moment): "date \(moment.seconds)"
         case .working(let line): "working \(line)"
         }
+    }
+}
+
+extension Job.Report.Waits: JSON.Coded {
+    public static var coder: Map<Swift.String, Job.Report.Waits, JSON.Error>.Coder<JSON.String> {
+        Map.Coder(
+            upstream: JSON.String(),
+            forward: { (text: consuming Swift.String) throws(JSON.Error) in
+                let text = copy text
+                guard let waits = Job.Report.Waits(text) else { throw .typeMismatch(expected: "job, question, date or working and its value", got: text) }
+                return waits
+            },
+            backward: { (waits: borrowing Job.Report.Waits) throws(JSON.Error) in waits.description }
+        )
     }
 }

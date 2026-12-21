@@ -1,10 +1,14 @@
+public import JSON
+public import JSON_Macros
+internal import JSON_Time
 public import SQL
 import SQL_Macros
 public import Time
 
 extension Job.Question {
     @Table("ledgerAnswers")
-    public struct Answer: SQL.Table, Hashable, Sendable {
+    @Coded
+    public struct Answer: SQL.Table, JSON.Coded, Hashable, Sendable {
         public let question: Int
         public let by: String
         @Column(as: Time.Instant.Offset<Time.Epoch.Unix, Time.Second>.self) public let at: Time.Instant
