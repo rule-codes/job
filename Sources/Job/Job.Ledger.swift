@@ -25,6 +25,7 @@ extension Job {
             func end(question: Int, by: String) async throws(Job.Refusal) -> Job.Question
             func restate(question: Int, text: String) async throws(Job.Refusal) -> Job.Question
             func status(job: Int) async throws(Job.Refusal) -> Job.Status
+            func jobs(numbers: [Int]?, standings: [Job.Standing]?, before: Int?, limit: Cardinal) async throws(Job.Refusal) -> SQL.Page<Job.Line>
             func amendments(job: Int, after: Int?, limit: Cardinal) async throws(Job.Refusal) -> SQL.Page<Job.Amendment>
             func claims(job: Int, after: Int?, limit: Cardinal) async throws(Job.Refusal) -> SQL.Page<Job.Claim>
             func reports(job: Int, after: Int?, limit: Cardinal) async throws(Job.Refusal) -> SQL.Page<Job.Report>

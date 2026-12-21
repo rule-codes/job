@@ -9,10 +9,10 @@ table of its own, keyed by the job's number.
 
 | Target | What it holds |
 |---|---|
-| `Job` | The values and tables: `Job`, `Job.Amendment`, `Job.Claim`, `Job.Report` with its `Outcome`, `Waits` and `Job.Measure`, `Job.Question` with its answer, and `Job.Refusal`. The conditions a product's reads join in SQL: `live(at:)` for a claim, `newest(at:)` for the newest report of each job, `standing(at:)` and `stands(_:at:)` for how a job stands, `open(at:)` for a question, `made(at:)`, `held(at:)`, `text(at:)` and `questioned(at:)`. The interface `Job.Ledger`. |
+| `Job` | The values and tables: `Job`, `Job.Amendment`, `Job.Claim`, `Job.Report` with its `Outcome`, `Waits` and `Job.Measure`, `Job.Question` with its answer, and `Job.Refusal`. The conditions a product's reads join in SQL: `live(at:)` for a claim, `newest(at:)` for the newest report of each job, `standing(at:)` and `stands(_:at:)` for how a job stands, `open(at:)` for a question, `made(at:)`, `held(at:)`, `text(at:)`, `questioned(at:)`, and of a job's newest report `latest(at:)`, `holder(at:)`, `outcome(at:)`, `summary(at:)` and `reported(at:)`. The interface `Job.Ledger`. |
 | `Job Schema` | `Job_Schema.migrations`, for a product's migrator to register in its own sequence, and `Job_Schema.migrator` of the ledger alone. Every table's name starts with `ledger`. `Migrations.lock` holds each migration's hash. |
 | `Job Store` | `Job.Write` and `Job.Read`: every write and read as a function over a borrowed connection, `at:` a moment, `on:` a connection. `Job.Store(database, now:)` answers `Job.Ledger` with one transaction around each. |
-| `Job Test Support` | `Job.Laws.violations(of:)`: the laws J1 to J22, one function over any database. |
+| `Job Test Support` | `Job.Laws.violations(of:)`: the laws J1 to J23, one function over any database. |
 
 ## One transaction
 
@@ -31,8 +31,10 @@ try await database.write(lifting: Job.Refusal.self) { connection throws(Job.Refu
 ## Reads
 
 `Job.Ledger` reads one job as it stands (`Job.Status`: its latest text, its standing, its holder, its latest report and
-what holds it), and its amendments, claims and reports, and the questions, open or all. Every list takes a bound and an
-`after` and answers an `SQL.Page`, which says whether more follow. A read as it stood at a moment counts a job without a
+what holds it), and its amendments, claims and reports, and the questions, open or all. `jobs` lists jobs newest first,
+for some numbers or all and in some standings or all, as `Job.Line`: the holder and the newest report's outcome, summary
+and moment, without its body. Every list takes a bound and an `after` (for jobs, a `before`) and answers an `SQL.Page`,
+which says whether more follow. A statement that joins its own tables by job number selects `Job.Line.columns(of:at:)`. A read as it stood at a moment counts a job without a
 time of adding as already there.
 
 ## Laws

@@ -27,6 +27,8 @@ extension Job.Ledger.Restate: HTTP.Operation {}
 
 extension Job.Ledger.Status: HTTP.Operation {}
 
+extension Job.Ledger.Jobs: HTTP.Operation {}
+
 extension Job.Ledger.Amendments: HTTP.Operation {}
 
 extension Job.Ledger.Claims: HTTP.Operation {}

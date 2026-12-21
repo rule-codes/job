@@ -40,4 +40,24 @@ extension Job.Definition {
     public func questioned(at m: Time.Instant) -> some SQL.Query.Expression<Bool> {
         Job.Question.Waiting.where { $0.job.eq(number) && $0.question.in(Job.Question.Row.all.open(at: m).select { $0.number }) }.exists()
     }
+
+    public func latest(at m: Time.Instant) -> SQL.Where<Job.Report.Row> {
+        Job.Report.Row.where { $0.job.eq(number) }.newest(at: m)
+    }
+
+    public func holder(at m: Time.Instant) -> some SQL.Query.Expression<String?> {
+        Job.Claim.where { $0.job.eq(number) }.live(at: m).select { $0.by.max() }
+    }
+
+    public func outcome(at m: Time.Instant) -> some SQL.Query.Expression<Job.Report.Outcome.RawRepresentation?> {
+        latest(at: m).select { $0.outcome.max() }
+    }
+
+    public func summary(at m: Time.Instant) -> some SQL.Query.Expression<String?> {
+        latest(at: m).select { $0.summary.max() }
+    }
+
+    public func reported(at m: Time.Instant) -> some SQL.Query.Expression<Time.Instant.Offset<Time.Epoch.Unix, Time.Second>?> {
+        latest(at: m).select { $0.at.max() }
+    }
 }

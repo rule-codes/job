@@ -25,6 +25,8 @@ import Time
             #expect(await HTTP.Law.answers(Job.Ledger.Reports.self, .init(job: job, after: nil, limit: 5), as: ledger))
             #expect(await HTTP.Law.answers(Job.Ledger.Amendments.self, .init(job: job, after: nil, limit: 5), as: ledger))
         }
+        #expect(await HTTP.Law.answers(Job.Ledger.Jobs.self, .init(numbers: nil, standings: nil, before: nil, limit: 1), as: ledger))
+        #expect(await HTTP.Law.answers(Job.Ledger.Jobs.self, .init(numbers: jobs.map(\.number), standings: [.held, .done], before: nil, limit: 5), as: ledger))
         #expect(await HTTP.Law.answers(Job.Ledger.Question.self, .init(number: question.number), as: ledger))
         #expect(await HTTP.Law.answers(Job.Ledger.Questions.self, .init(open: true, after: nil, limit: 1), as: ledger))
     }
@@ -33,7 +35,7 @@ import Time
         let store = Job.Store(try SQLite.Database(configuration: .init()), now: { Time.Instant(secondsSinceUnixEpoch: 1_800_000_000) })
         let names = MCP.Server.Tool.tools(of: store.ledger).map(\.definition.name)
         #expect(
-            names == ["add", "amend", "claim", "release", "report", "ask", "name", "answer", "end", "restate", "status", "amendments", "claims", "reports", "question", "questions"]
+            names == ["add", "amend", "claim", "release", "report", "ask", "name", "answer", "end", "restate", "status", "jobs", "amendments", "claims", "reports", "question", "questions"]
         )
     }
 

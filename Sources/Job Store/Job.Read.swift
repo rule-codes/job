@@ -72,6 +72,23 @@ extension Job.Read {
         return page
     }
 
+    public static func jobs(
+        numbers: [Int]?,
+        standings: [Job.Standing]?,
+        before: Int?,
+        limit: Cardinal,
+        at m: Time.Instant,
+        on c: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable
+    ) throws(Job.Refusal) -> SQL.Page<Job.Line> {
+        try Job.Refusal.database { () throws(ISO.`9075`.Error) in
+            var chosen = Job.all.made(at: m)
+            if let before { chosen = chosen.where { $0.number.lt(before) } }
+            if let numbers { chosen = chosen.where { $0.number.in(numbers) } }
+            if let standings { chosen = chosen.stands(standings, at: m) }
+            return try chosen.order { $0.number.desc() }.select { Job.Line.columns(of: $0, at: m) }.fetch.page(c, limit: limit)
+        }
+    }
+
     public static func claims(
         of job: Int,
         after: Int?,
