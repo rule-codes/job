@@ -40,7 +40,7 @@ extension Job {
 extension Job.Claim {
     public static var minutes: Int { 90 }
 
-    public static var longest: Int { 1440 }
+    public static var longest: Int { 527_040 }
 
     public func holds(at moment: Time.Instant) -> Bool {
         claimed <= moment && moment < until && (released.map { $0 > moment } ?? true)

@@ -158,15 +158,17 @@ extension Job.Laws {
         let job = try await f.job()
         found.expect(try await f.status(job.number).standing == .open, "a job nobody took is not open")
         found.expect(await f.refuses { () throws(Job.Refusal) in try await f.claim(job.number, minutes: 0) }, "a claim of 0 minutes is kept")
-        found.expect(await f.refuses { () throws(Job.Refusal) in try await f.claim(job.number, minutes: 1441) }, "a claim of 1441 minutes is kept")
+        found.expect(await f.refuses { () throws(Job.Refusal) in try await f.claim(job.number, minutes: 527_041) }, "a claim of more than 366 days is kept")
         found.expect(await f.refuses { () throws(Job.Refusal) in try await f.claim(job.number, "") }, "a claim by nobody is kept")
         let claim = try await f.claim(job.number)
         found.expect(claim.until == f.now + .seconds(5400) && claim.claimed == f.now, "a claim with no length does not run 90 minutes from now")
         let status = try await f.status(job.number)
         found.expect(status.standing == .held && status.holder?.by == "one", "a claimed job is not held by its claimer")
         let short = try await f.claim(try await f.job("Short.").number, minutes: 1)
-        let long = try await f.claim(try await f.job("Long.").number, minutes: 1440)
-        found.expect(short.until == f.now + .seconds(60) && long.until == f.now + .seconds(86_400), "a claim of 1 or of 1440 minutes does not run that long")
+        let long = try await f.claim(try await f.job("Long.").number, minutes: 527_040)
+        found.expect(short.until == f.now + .seconds(60) && long.until == f.now + .seconds(31_622_400), "a claim of 1 minute or of 366 days does not run that long")
+        let month = try await f.claim(try await f.job("Month.").number, minutes: 43_200)
+        found.expect(month.holds(at: f.now + .seconds(2_592_000 - 1)), "a claim of 30 days does not hold through its 30th day")
     }
 
     public static func J10<Database>(_ f: Fixture<Database>, _ found: inout Found) async throws(Job.Refusal) {
