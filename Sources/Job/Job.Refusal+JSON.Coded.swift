@@ -17,8 +17,10 @@ extension Job.Refusal {
 
 extension Job.Refusal.Coder {
     public var shape: JSON.Shape {
-        object.shape
+        Self.shape
     }
+
+    private static let shape: JSON.Shape = Job.Refusal.Coder().object.shape
 
     public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Job.Refusal {
         let output = try object.parse(&input)
