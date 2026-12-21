@@ -28,6 +28,7 @@ Thumbs.db
 !/Lint/
 !/LICENSE
 !/LICENSE.md
+!/LICENSE-COMMERCIAL.md
 !/README.md
 !/.gitignore
 !/.spi.yml
@@ -53,11 +54,12 @@ Thumbs.db
 !/*-film/
 !/*-cli/
 
-# Prose: one README.md per package, LICENSE.md, DocC catalogs and test
+# Prose: one README.md per package, LICENSE.md, LICENSE-COMMERCIAL.md, DocC catalogs and test
 # fixtures, and no other Markdown (the organization page's Prose rule).
 *.md
 !README.md
 !LICENSE.md
+!LICENSE-COMMERCIAL.md
 !**/*.docc/**/*.md
 !**/[Tt]ests/**/[Ff]ixtures/**/*.md
 
