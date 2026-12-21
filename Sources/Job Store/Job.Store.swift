@@ -55,6 +55,7 @@ extension Job.Store {
                 try await write { c, m throws(Job.Refusal) in try Job.Write.answer(i.question, by: i.by, text: i.text, approved: i.approved, at: m, on: c) }
             },
             end: { i throws(Job.Refusal) in try await write { c, m throws(Job.Refusal) in try Job.Write.end(i.question, by: i.by, at: m, on: c) } },
+            restate: { i throws(Job.Refusal) in try await write { c, _ throws(Job.Refusal) in try Job.Write.restate(i.question, text: i.text, on: c) } },
             status: { i throws(Job.Refusal) in try await read { c, m throws(Job.Refusal) in try Job.Read.status(i.job, at: m, on: c) } },
             amendments: { i throws(Job.Refusal) in try await read { c, _ throws(Job.Refusal) in try Job.Read.amendments(of: i.job, after: i.after, limit: i.limit, on: c) } },
             claims: { i throws(Job.Refusal) in try await read { c, _ throws(Job.Refusal) in try Job.Read.claims(of: i.job, after: i.after, limit: i.limit, on: c) } },

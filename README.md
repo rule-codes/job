@@ -12,7 +12,7 @@ table of its own, keyed by the job's number.
 | `Job` | The values and tables: `Job`, `Job.Amendment`, `Job.Claim`, `Job.Report` with its `Outcome`, `Waits` and `Job.Measure`, `Job.Question` with its answer, and `Job.Refusal`. The conditions a product's reads join in SQL: `live(at:)` for a claim, `newest(at:)` for the newest report of each job, `standing(at:)` and `stands(_:at:)` for how a job stands, `open(at:)` for a question, `made(at:)`, `held(at:)`, `text(at:)` and `questioned(at:)`. The interface `Job.Ledger`. |
 | `Job Schema` | `Job_Schema.migrations`, for a product's migrator to register in its own sequence, and `Job_Schema.migrator` of the ledger alone. Every table's name starts with `ledger`. `Migrations.lock` holds each migration's hash. |
 | `Job Store` | `Job.Write` and `Job.Read`: every write and read as a function over a borrowed connection, `at:` a moment, `on:` a connection. `Job.Store(database, now:)` answers `Job.Ledger` with one transaction around each. |
-| `Job Test Support` | `Job.Laws.violations(of:)`: the laws J1 to J21, one function over any database. |
+| `Job Test Support` | `Job.Laws.violations(of:)`: the laws J1 to J22, one function over any database. |
 
 ## One transaction
 

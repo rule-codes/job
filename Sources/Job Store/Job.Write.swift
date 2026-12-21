@@ -221,6 +221,20 @@ extension Job.Write {
 }
 
 extension Job.Write {
+    public static func restate(
+        _ question: Int,
+        text: String,
+        on c: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable
+    ) throws(Job.Refusal) -> Job.Question {
+        guard !text.allSatisfy(\.isWhitespace) else { throw .unreadable("a question has a text") }
+        let held = try hold(question: question, on: c)
+        guard held.open else { throw .unreadable("question \(question) is answered or ended") }
+        try Job.Refusal.database { () throws(ISO.`9075`.Error) in try Job.Question.Row.where { $0.number.eq(question) }.update { $0.text = #bind(text) }.execute(c) }
+        return Job.Question(number: held.number, subject: held.subject, by: held.by, asked: held.asked, text: text, jobs: held.jobs)
+    }
+}
+
+extension Job.Write {
     static func line(_ text: String) -> Bool { !text.allSatisfy(\.isWhitespace) && !text.contains(where: \.isNewline) }
 
     static func unheld(_ job: Int, by: String, at m: Time.Instant, on c: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(Job.Refusal) {

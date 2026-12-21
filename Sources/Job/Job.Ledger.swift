@@ -23,6 +23,7 @@ extension Job {
             func name(question: Int, jobs: [Int]) async throws(Job.Refusal) -> Job.Question
             func answer(question: Int, by: String, text: String, approved: Bool) async throws(Job.Refusal) -> Job.Question
             func end(question: Int, by: String) async throws(Job.Refusal) -> Job.Question
+            func restate(question: Int, text: String) async throws(Job.Refusal) -> Job.Question
             func status(job: Int) async throws(Job.Refusal) -> Job.Status
             func amendments(job: Int, after: Int?, limit: Cardinal) async throws(Job.Refusal) -> SQL.Page<Job.Amendment>
             func claims(job: Int, after: Int?, limit: Cardinal) async throws(Job.Refusal) -> SQL.Page<Job.Claim>
