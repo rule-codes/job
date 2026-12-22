@@ -25,36 +25,7 @@ jobs:
     if: ${{ !github.event.repository.private }}
     name: ci / matrix
     uses: rule-codes/.github/.github/workflows/swift-ci.yml@main
-
-  # The shared workflow above has no PostgreSQL server, so the laws there run on SQLite alone. This job runs every
-  # suite against a postgres 18 service, with POSTGRES_HOST set, so the laws also hold on PostgreSQL and a server
-  # that does not answer fails them. The image comes from the ECR mirror of Docker's official images, named by digest.
-  laws:
-    if: ${{ !github.event.repository.private }}
-    name: laws / linux / postgres 18
-    runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    services:
-      postgres:
-        image: public.ecr.aws/docker/library/postgres:18@sha256:768da55bc59463b98ff61568830df30af8bd092a37cd58b96de65ce3ceb8b2a1
-        env:
-          POSTGRES_USER: swift
-          POSTGRES_PASSWORD: swift
-          POSTGRES_DB: job_test
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U swift -d job_test"
-          --health-interval 2s
-          --health-timeout 5s
-          --health-retries 30
-    steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
-
-      - name: swift test
-        run: |
-          docker run --rm --network host -v "$PWD:/job" -w /job \
-            -e POSTGRES_HOST=localhost -e POSTGRES_PORT=5432 \
-            -e POSTGRES_USER=swift -e POSTGRES_PASSWORD=swift -e POSTGRES_DB=job_test \
-            public.ecr.aws/docker/library/swift:6.4-noble \
-            sh -c 'swift package resolve && jq -r ".pins[] | \"\(.identity) \(.state.revision)\"" Package.resolved 2>/dev/null; swift test; status=$?; chmod -R a+rwX .build; exit $status'
+    # The leg "Service" runs every suite against a postgres 18 server with POSTGRES_HOST set, so the laws also hold
+    # on PostgreSQL and a server that does not answer fails them.
+    with:
+      service-image: postgres:18
