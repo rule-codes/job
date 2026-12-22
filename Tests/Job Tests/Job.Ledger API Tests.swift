@@ -4,8 +4,8 @@ import JSON
 import Job
 import Job_API
 import Job_Store
-import MCP
-import MCP_Interface
+import Model_Context_Protocol_Interface
+import Model_Context_Protocol_Server
 import SQLite
 import SQLite_SQL
 import Testing
@@ -34,7 +34,7 @@ import Time
 
     @Test func `every operation of the ledger is one tool, named as the operation`() throws {
         let store = Job.Store(try SQLite.Database(configuration: .init()), now: { Time.Instant(secondsSinceUnixEpoch: 1_800_000_000) })
-        let names = MCP.Server.Tool.tools(of: store.ledger).map(\.definition.name)
+        let names = ModelContextProtocol.Server.Tool.tools(of: store.ledger).map(\.definition.name)
         #expect(
             names == ["add", "amend", "claim", "release", "report", "ask", "name", "answer", "end", "restate", "status", "jobs", "amendments", "claims", "reports", "question", "questions"]
         )
