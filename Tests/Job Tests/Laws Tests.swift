@@ -4,8 +4,10 @@ import ISO_9075_Call_Level_Interface
 import Job
 import Job_Test_Support
 import PostgreSQL
+import PostgreSQL_SQL
 import PostgreSQL_Test_Support
 import SQLite
+import SQLite_SQL
 import Testing
 
 extension Job.Laws {

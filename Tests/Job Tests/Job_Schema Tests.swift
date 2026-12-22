@@ -3,11 +3,13 @@ import ISO_9075_Information_Schema
 import Job
 import Job_Schema
 import PostgreSQL
+import PostgreSQL_SQL
 import PostgreSQL_Test_Support
 import SQL
 import SQL_Migrations
 import SQL_Test_Support
 import SQLite
+import SQLite_SQL
 import Testing
 
 @Suite(.timeLimit(.minutes(1))) struct `Job_Schema Tests` {
