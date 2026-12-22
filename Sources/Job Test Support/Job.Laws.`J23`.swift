@@ -1,5 +1,5 @@
 public import Job
-import SQL
+import Job_Schema
 
 extension Job.Laws {
     public static func J23<Database>(_ f: Fixture<Database>, _ found: inout Found) async throws(Job.Refusal) {

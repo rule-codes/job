@@ -9,7 +9,7 @@ extension Job {
         case accepted
         case withdrawn
 
-        public init(latest: Job.Report.Outcome?, held: Bool) {
+        package init(latest: Job.Report.Outcome?, held: Bool) {
             self = latest?.standing ?? (held ? .held : .open)
         }
     }

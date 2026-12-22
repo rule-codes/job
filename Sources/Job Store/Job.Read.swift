@@ -130,7 +130,7 @@ extension Job.Read {
     }
 
     public static func questions(
-        open: Bool,
+        settled: Job.Question.Settled,
         after: Job.Question.Number?,
         limit: Cardinal,
         at m: Time.Instant,
@@ -138,7 +138,7 @@ extension Job.Read {
     ) throws(Job.Refusal) -> SQL.Page<Job.Question> {
         try Job.Refusal.database { () throws(ISO.`9075`.Error) in
             let chosen = Job.Question.Row.where { $0.number.gt(after ?? 0) }
-            return try questions(open ? chosen.open(at: m) : chosen, limit: limit, on: c)
+            return try questions(settled == .included ? chosen : chosen.open(at: m), limit: limit, on: c)
         }
     }
 
