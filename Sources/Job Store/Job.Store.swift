@@ -52,7 +52,7 @@ extension Job.Store {
             ask: { i throws(Job.Refusal) in try await write { c, m throws(Job.Refusal) in try Job.Write.ask(i.subject, by: i.by, text: i.text, jobs: i.jobs, at: m, on: c) } },
             name: { i throws(Job.Refusal) in try await write { c, m throws(Job.Refusal) in try Job.Write.name(i.question, jobs: i.jobs, at: m, on: c) } },
             answer: { i throws(Job.Refusal) in
-                try await write { c, m throws(Job.Refusal) in try Job.Write.answer(i.question, by: i.by, text: i.text, approved: i.approved, at: m, on: c) }
+                try await write { c, m throws(Job.Refusal) in try Job.Write.answer(i.question, by: i.by, text: i.text, verdict: i.approved ? .accepted : .rejected, at: m, on: c) }
             },
             end: { i throws(Job.Refusal) in try await write { c, m throws(Job.Refusal) in try Job.Write.end(i.question, by: i.by, at: m, on: c) } },
             restate: { i throws(Job.Refusal) in try await write { c, _ throws(Job.Refusal) in try Job.Write.restate(i.question, text: i.text, on: c) } },
@@ -67,7 +67,7 @@ extension Job.Store {
             reports: { i throws(Job.Refusal) in try await read { c, _ throws(Job.Refusal) in try Job.Read.reports(of: i.job, after: i.after, limit: i.limit, on: c) } },
             question: { i throws(Job.Refusal) in try await read { c, _ throws(Job.Refusal) in try Job.Read.question(i.number, on: c) } },
             questions: { i throws(Job.Refusal) in
-                try await read { c, m throws(Job.Refusal) in try Job.Read.questions(open: i.open, after: i.after, limit: i.limit, at: m, on: c) }
+                try await read { c, m throws(Job.Refusal) in try Job.Read.questions(settled: i.open ? .excluded : .included, after: i.after, limit: i.limit, at: m, on: c) }
             }
         )
     }

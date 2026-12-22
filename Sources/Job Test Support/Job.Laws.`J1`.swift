@@ -63,7 +63,7 @@ extension Job.Laws {
                 _ = try Job.Write.amend(job.number, by: "one", text: "Changed inside.", at: moment, on: c)
                 _ = try Job.Write.report(job.number, by: "one", outcome: .partial, summary: "Inside.", body: "", measures: [.init(name: "files", value: 1)], waits: .working("on"), at: moment, on: c)
                 let question = try Job.Write.ask("question", by: "one", text: "Inside?", jobs: [job.number], at: moment, on: c)
-                _ = try Job.Write.answer(question.number, by: "owner", text: "Yes.", approved: true, at: moment, on: c)
+                _ = try Job.Write.answer(question.number, by: "owner", text: "Yes.", verdict: .accepted, at: moment, on: c)
                 throw Job.Refusal.unreadable("the caller refuses after the writes")
             }
         }
