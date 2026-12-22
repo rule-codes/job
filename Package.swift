@@ -95,7 +95,6 @@ let package = Package(
                 .target(name: "Job Store"),
                 .product(name: "JSON", package: "json"),
                 .product(name: "HTTP", package: "http"),
-                .product(name: "HTTP Router", package: "http-router"),
                 .product(name: "HTTP Router Interface", package: "http-router"),
                 .product(name: "MCP", package: "mcp"),
                 .product(name: "MCP Interface", package: "mcp"),
