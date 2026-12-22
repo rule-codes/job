@@ -81,10 +81,7 @@ let package = Package(
                 .target(name: "Job"),
                 .target(name: "Job Schema"),
                 .target(name: "Job Store"),
-                .product(name: "SQL", package: "sql"),
-                .product(name: "SQL Migrations", package: "sql"),
-                .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075"),
-                .product(name: "Time", package: "time"),
+                .product(name: "Time Test Support", package: "time"),
             ]
         ),
         .testTarget(

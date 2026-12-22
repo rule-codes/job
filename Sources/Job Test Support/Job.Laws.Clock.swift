@@ -1,6 +1,6 @@
 public import Job
 import Synchronization
-public import Time
+public import Time_Test_Support
 
 extension Job.Laws {
     public final class Clock: Sendable {
