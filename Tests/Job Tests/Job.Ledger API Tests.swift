@@ -1,4 +1,5 @@
 import HTTP
+import HTTP_Router
 import HTTP_Router_Interface
 import JSON
 import Job
@@ -38,6 +39,49 @@ import Time
         #expect(
             names == ["add", "amend", "claim", "release", "report", "ask", "name", "answer", "end", "restate", "status", "jobs", "amendments", "claims", "reports", "question", "questions"]
         )
+    }
+
+    @Test func `a status carries the newest report with its measures`() async throws {
+        let store = Job.Store(try SQLite.Database(configuration: .init()), now: { Time.Instant(secondsSinceUnixEpoch: 1_800_000_000) })
+        try await store.install()
+        let ledger = store.ledger
+        let job = try await ledger.add(jobs: [Job.Wanted("Write the page")])[0].number
+        _ = try await ledger.claim(job: job, by: "writer", minutes: 60)
+        let report = try await ledger.report(job: job, by: "writer", outcome: .done, summary: "A draft", body: "", measures: [Job.Measure(name: "pages", value: 2)], waits: nil)
+        #expect(try await ledger.status(job: job).latest == report)
+        #expect(report.measures == [Job.Measure(name: "pages", value: 2)])
+    }
+
+    @Test func `a question that no job waits on has no jobs`() async throws {
+        let store = Job.Store(try SQLite.Database(configuration: .init()), now: { Time.Instant(secondsSinceUnixEpoch: 1_800_000_000) })
+        try await store.install()
+        let ledger = store.ledger
+        let question = try await ledger.ask(subject: "tone", by: "writer", text: "Which tone?", jobs: [])
+        #expect(try await ledger.question(number: question.number).jobs.isEmpty)
+    }
+
+    @Test func `a released claim holds until its release`() {
+        let claimed = Time.Instant(secondsSinceUnixEpoch: 1_800_000_000)
+        let claim = Job.Claim(job: 1, number: 1, by: "writer", claimed: claimed, until: claimed + .seconds(60), released: claimed + .seconds(10))
+        #expect(claim.holds(at: claimed + .seconds(9)))
+        #expect(!claim.holds(at: claimed + .seconds(10)))
+    }
+
+    @Test func `a refusal says what it refuses`() {
+        #expect(Job.Refusal.notFound.description == "not held by the ledger")
+        #expect(Job.Refusal.held(by: "writer", until: Time.Instant(secondsSinceUnixEpoch: 1)).description == "held by writer until 1 (seconds since 1970)")
+        #expect(Job.Refusal.unreadable("why").description == "why")
+        #expect(Job.Refusal.unavailable.description.hasSuffix("try again"))
+    }
+
+    @Test func `a transport failure is an unavailable ledger and an unreadable request is said to be one`() {
+        struct Broken: Swift.Error {}
+        #expect(Job.Refusal.unreachable(Broken()) == .unavailable)
+        #expect(Job.Refusal.unreadable(HTTP.Router.Error.mismatch) == .unreadable("the request is not one the ledger reads"))
+    }
+
+    @Test func `a refusal's shape names its members`() {
+        #expect(Job.Refusal.Coder().shape != .any)
     }
 
     @Test func `a refusal reads back from its JSON`() throws {

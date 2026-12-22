@@ -16,13 +16,13 @@ extension Job.Read {
                 return nil
             }
             let holder = try Job.Claim.where { $0.job.eq(number) }.live(at: m).order { $0.claimed.desc() }.limit(1).fetch.one(c)
-            let latest = try Job.Report.Row.where { $0.job.eq(number) }.newest(at: m).fetch.one(c)
-            let measures = try latest.map { report throws(ISO.`9075`.Error) in
-                try Job.Measure.Row.where { $0.job.eq(number) && $0.report.eq(report.number) }.order { $0.name }.fetch.all(c).map(\.measure)
+            let newest = try Job.Report.Row.where { $0.job.eq(number) }.newest(at: m).fetch.one(c)
+            let latest = try newest.map { report throws(ISO.`9075`.Error) in
+                report.report(measures: try Job.Measure.Row.where { $0.job.eq(number) && $0.report.eq(report.number) }.order { $0.name }.fetch.all(c).map(\.measure))
             }
             var waits: [Job.Report.Waits] = []
             if let opens = job.opens, opens > m { waits.append(.date(opens)) }
-            switch latest?.waited {
+            switch newest?.waited {
             case .job(let other):
                 let settled = try Job.where { $0.number.eq(other) }.stands([.done, .accepted, .withdrawn], at: m).fetch.exists(c)
                 if !settled { waits.append(.job(other)) }
@@ -40,7 +40,7 @@ extension Job.Read {
                 job: job.with(text: read.0),
                 standing: read.1,
                 holder: holder,
-                latest: latest.map { $0.report(measures: measures ?? []) },
+                latest: latest,
                 waits: waits
             )
         }
@@ -58,10 +58,7 @@ extension Job.Read {
             guard let added = try Job.where({ $0.number.eq(job) }).select({ $0.text }).fetch.one(c) else { return nil }
             let page = try Job.Amendment.Row.where { $0.job.eq(job) && $0.number.gt(after ?? 0) }.order { $0.number }.fetch.page(c, limit: limit)
             guard let first = page.rows.first else { return SQL.Page(rows: [], more: false) }
-            let before =
-                first.number == 1
-                ? added
-                : try Job.Amendment.Row.where { $0.job.eq(job) && $0.number.eq(Job.Amendment.Number(first.number.underlying - 1)) }.select { $0.text }.fetch.one(c) ?? added
+            let before = try Job.Amendment.Row.where { $0.job.eq(job) && $0.number.lt(first.number) }.order { $0.number.desc() }.limit(1).select { $0.text }.fetch.one(c) ?? added
             let replaced = [before] + page.rows.dropLast().map(\.text)
             let amendments = zip(page.rows, replaced).map { row, replaced in
                 Job.Amendment(job: row.job, number: row.number, by: row.by, at: row.at, text: row.text, replaced: replaced)
@@ -153,8 +150,8 @@ extension Job.Read {
         let answers = try Job.Question.Answer.where { $0.question.in(numbers) }.fetch.all(c)
         let endings = try Job.Question.Ending.where { $0.question.in(numbers) }.fetch.all(c)
         let jobs = Dictionary(grouping: waiting, by: \.question)
-        let answered = Dictionary(answers.map { ($0.question, $0) }) { first, _ in first }
-        let ended = Dictionary(endings.map { ($0.question, $0.at) }) { first, _ in first }
+        let answered = Dictionary(grouping: answers, by: \.question)
+        let ended = Dictionary(grouping: endings, by: \.question)
         let questions = page.rows.map { row in
             Job.Question(
                 number: row.number,
@@ -163,8 +160,8 @@ extension Job.Read {
                 asked: row.asked,
                 text: row.text,
                 jobs: (jobs[row.number] ?? []).map(\.job),
-                answer: answered[row.number],
-                ended: ended[row.number]
+                answer: answered[row.number]?.first,
+                ended: ended[row.number]?.first?.at
             )
         }
         return SQL.Page(rows: questions, more: page.more)
