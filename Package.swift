@@ -19,8 +19,10 @@ let package = Package(
         .library(name: "Job Test Support", targets: ["Job Test Support"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/rule-codes/sql", branch: "main", traits: ["JSON"]),
-        .package(url: "https://github.com/rule-codes/json", branch: "main", traits: ["Macros", "Time"]),
+        .package(url: "https://github.com/rule-codes/sql", branch: "main", traits: ["JSON", "Tagged"]),
+        .package(url: "https://github.com/rule-codes/json", branch: "main", traits: ["Macros", "Tagged", "Time"]),
+        .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
+        .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
         .package(url: "https://github.com/rule-codes/http", branch: "main"),
         .package(url: "https://github.com/rule-codes/http-router", branch: "main", traits: ["Interface", "JSON"]),
         .package(url: "https://github.com/rule-codes/model-context-protocol", branch: "main", traits: ["Interface"]),
@@ -34,9 +36,12 @@ let package = Package(
         .target(
             name: "Job",
             dependencies: [
+                .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Interface", package: "interface"),
                 .product(name: "JSON", package: "json"),
+                .product(name: "Tagged", package: "tagged"),
                 .product(name: "JSON Macros", package: "json"),
+                .product(name: "JSON Tagged", package: "json"),
                 .product(name: "JSON Time", package: "json"),
                 .product(name: "SQL", package: "sql"),
                 .product(name: "SQL Macros", package: "sql"),
@@ -68,6 +73,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Job"),
                 .target(name: "Job Schema"),
+                .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "SQL", package: "sql"),
                 .product(name: "SQL Macros", package: "sql"),
                 .product(name: "SQL Migrations", package: "sql"),
@@ -81,6 +87,7 @@ let package = Package(
                 .target(name: "Job"),
                 .target(name: "Job Schema"),
                 .target(name: "Job Store"),
+                .product(name: "Cardinal Test Support", package: "cardinal"),
                 .product(name: "SQL", package: "sql"),
                 .product(name: "SQL Migrations", package: "sql"),
                 .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075"),

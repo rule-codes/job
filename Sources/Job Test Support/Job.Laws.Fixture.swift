@@ -1,3 +1,4 @@
+public import Cardinal
 public import ISO_9075_Call_Level_Interface
 public import Job
 public import Job_Store
@@ -60,13 +61,13 @@ extension Job.Laws.Fixture {
     }
 
     @discardableResult
-    public func claim(_ job: Int, _ by: String = "one", minutes: Int? = nil) async throws(Job.Refusal) -> Job.Claim {
+    public func claim(_ job: Job.Number, _ by: String = "one", minutes: Cardinal? = nil) async throws(Job.Refusal) -> Job.Claim {
         try await ledger.claim(job: job, by: by, minutes: minutes)
     }
 
     @discardableResult
     public func report(
-        _ job: Int,
+        _ job: Job.Number,
         _ outcome: Job.Report.Outcome,
         by: String = "one",
         summary: String = "Did it.",
@@ -77,23 +78,23 @@ extension Job.Laws.Fixture {
     }
 
     @discardableResult
-    public func ask(_ jobs: [Int] = [], by: String = "one", text: String = "Which?") async throws(Job.Refusal) -> Job.Question {
+    public func ask(_ jobs: [Job.Number] = [], by: String = "one", text: String = "Which?") async throws(Job.Refusal) -> Job.Question {
         try await ledger.ask(subject: "question", by: by, text: text, jobs: jobs)
     }
 
-    public func status(_ job: Int) async throws(Job.Refusal) -> Job.Status {
+    public func status(_ job: Job.Number) async throws(Job.Refusal) -> Job.Status {
         try await ledger.status(job: job)
     }
 
-    public func amendments(_ job: Int) async throws(Job.Refusal) -> [Job.Amendment] {
+    public func amendments(_ job: Job.Number) async throws(Job.Refusal) -> [Job.Amendment] {
         try await ledger.amendments(job: job, after: nil, limit: 100).rows
     }
 
-    public func claims(_ job: Int) async throws(Job.Refusal) -> [Job.Claim] {
+    public func claims(_ job: Job.Number) async throws(Job.Refusal) -> [Job.Claim] {
         try await ledger.claims(job: job, after: nil, limit: 100).rows
     }
 
-    public func reports(_ job: Int) async throws(Job.Refusal) -> [Job.Report] {
+    public func reports(_ job: Job.Number) async throws(Job.Refusal) -> [Job.Report] {
         try await ledger.reports(job: job, after: nil, limit: 100).rows
     }
 

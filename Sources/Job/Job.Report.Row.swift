@@ -5,8 +5,8 @@ public import Time
 extension Job.Report {
     @Table("ledgerReports")
     public struct Row: SQL.Table, Hashable, Sendable {
-        public let job: Int
-        public let number: Int
+        public let job: Job.Number
+        public let number: Job.Report.Number
         public let by: String
         @Column(as: Time.Instant.Offset<Time.Epoch.Unix, Time.Second>.self) public let at: Time.Instant
         @Column(as: Outcome.RawRepresentation.self) public let outcome: Outcome

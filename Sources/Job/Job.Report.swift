@@ -6,8 +6,8 @@ public import Time
 extension Job {
     @Coded
     public struct Report: JSON.Coded, Hashable, Sendable {
-        public let job: Int
-        public let number: Int
+        public let job: Job.Number
+        public let number: Number
         public let by: String
         public let at: Time.Instant
         public let outcome: Outcome
@@ -17,8 +17,8 @@ extension Job {
         public let waits: Waits?
 
         public init(
-            job: Int,
-            number: Int,
+            job: Job.Number,
+            number: Number,
             by: String,
             at: Time.Instant,
             outcome: Outcome,

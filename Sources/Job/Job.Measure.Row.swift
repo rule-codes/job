@@ -4,12 +4,12 @@ import SQL_Macros
 extension Job.Measure {
     @Table("ledgerMeasures")
     public struct Row: SQL.Table, Hashable, Sendable {
-        public let job: Int
-        public let report: Int
+        public let job: Job.Number
+        public let report: Job.Report.Number
         public let name: String
-        public let value: Int
+        public let value: Job.Measure.Value
 
-        public init(job: Int, report: Int, name: String, value: Int) {
+        public init(job: Job.Number, report: Job.Report.Number, name: String, value: Job.Measure.Value) {
             self.job = job
             self.report = report
             self.name = name

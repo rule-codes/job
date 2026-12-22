@@ -1,3 +1,4 @@
+public import Cardinal
 public import ISO_9075_Call_Level_Interface
 public import Job
 import SQL
@@ -9,7 +10,7 @@ extension Job {
 }
 
 extension Job.Write {
-    public static func hold(job number: Int, on c: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(Job.Refusal) -> Job {
+    public static func hold(job number: Job.Number, on c: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(Job.Refusal) -> Job {
         let job = try Job.Refusal.database { () throws(ISO.`9075`.Error) in
             try Job.where { $0.number.eq(number) }.update { $0.text = $0.text }.execute(c)
             return try Job.where { $0.number.eq(number) }.fetch.one(c)
@@ -18,7 +19,7 @@ extension Job.Write {
         return job
     }
 
-    public static func hold(question number: Int, on c: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(Job.Refusal) -> Job.Question {
+    public static func hold(question number: Job.Question.Number, on c: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(Job.Refusal) -> Job.Question {
         try Job.Refusal.database { () throws(ISO.`9075`.Error) in
             try Job.Question.Row.where { $0.number.eq(number) }.update { $0.text = $0.text }.execute(c)
         }
@@ -34,14 +35,14 @@ extension Job.Write {
         guard wanted.allSatisfy({ !$0.text.allSatisfy(\.isWhitespace) }) else { throw .unreadable("a job has a text") }
         guard wanted.allSatisfy({ $0.opens.map { $0 > m } ?? true }) else { throw .unreadable("the time a job opens lies after its adding") }
         let first = try reserve(on: c) { number in Job(number: number, text: head.text, added: m, opens: head.opens) }
-        let jobs = wanted.enumerated().map { offset, job in Job(number: first + offset, text: job.text, added: m, opens: job.opens) }
+        let jobs = wanted.enumerated().map { offset, job in Job(number: Job.Number(first.underlying + offset), text: job.text, added: m, opens: job.opens) }
         let rest = Array(jobs.dropFirst())
         if !rest.isEmpty { try Job.Refusal.database { () throws(ISO.`9075`.Error) in try Job.insert { rest }.execute(c) } }
         return jobs
     }
 
     public static func amend(
-        _ number: Int,
+        _ number: Job.Number,
         by: String,
         text: String,
         at m: Time.Instant,
@@ -56,24 +57,24 @@ extension Job.Write {
         }
         let replaced = latest?.text ?? job.text
         guard replaced != text else { throw .unreadable("the job has this text already") }
-        let row = Job.Amendment.Row(job: number, number: (latest?.number ?? 0) + 1, by: by, at: m, text: text)
+        let row = Job.Amendment.Row(job: number, number: Job.Amendment.Number((latest?.number.underlying ?? 0) + 1), by: by, at: m, text: text)
         try Job.Refusal.database { () throws(ISO.`9075`.Error) in try Job.Amendment.Row.insert { row }.execute(c) }
         return Job.Amendment(job: number, number: row.number, by: by, at: m, text: text, replaced: replaced)
     }
 
     public static func claim(
-        _ job: Int,
+        _ job: Job.Number,
         by: String,
-        minutes: Int?,
+        minutes: Cardinal?,
         at m: Time.Instant,
         on c: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable
     ) throws(Job.Refusal) -> Job.Claim {
         let minutes = minutes ?? Job.Claim.minutes
         guard !by.isEmpty else { throw .unreadable("a claim names who holds it") }
-        guard (1...Job.Claim.longest).contains(minutes) else { throw .unreadable("a claim runs from 1 to \(Job.Claim.longest) minutes") }
+        guard minutes >= .one, minutes <= Job.Claim.longest else { throw .unreadable("a claim runs from 1 to \(Job.Claim.longest) minutes") }
         _ = try hold(job: job, on: c)
         try unheld(job, by: by, at: m, on: c)
-        let until = m + .seconds(Int64(minutes) * 60)
+        let until = m + .seconds(Int64(Int(bitPattern: minutes)) * 60)
         let own = try Job.Refusal.database { () throws(ISO.`9075`.Error) in
             try Job.Claim.where { $0.job.eq(job) && $0.by.eq(by) }.live(at: m).order { $0.number.desc() }.limit(1).fetch.one(c)
         }
@@ -102,7 +103,7 @@ extension Job.Write {
     }
 
     public static func release(
-        _ job: Int?,
+        _ job: Job.Number?,
         by: String,
         at m: Time.Instant,
         on c: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable
@@ -120,7 +121,7 @@ extension Job.Write {
     }
 
     public static func report(
-        _ job: Int,
+        _ job: Job.Number,
         by: String,
         outcome: Job.Report.Outcome,
         summary: String,
@@ -159,7 +160,7 @@ extension Job.Write {
         _ subject: String,
         by: String,
         text: String,
-        jobs: [Int],
+        jobs: [Job.Number],
         at m: Time.Instant,
         on c: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable
     ) throws(Job.Refusal) -> Job.Question {
@@ -175,8 +176,8 @@ extension Job.Write {
     }
 
     public static func name(
-        _ question: Int,
-        jobs: [Int],
+        _ question: Job.Question.Number,
+        jobs: [Job.Number],
         at m: Time.Instant,
         on c: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable
     ) throws(Job.Refusal) -> Job.Question {
@@ -190,7 +191,7 @@ extension Job.Write {
     }
 
     public static func answer(
-        _ question: Int,
+        _ question: Job.Question.Number,
         by: String,
         text: String,
         approved: Bool,
@@ -207,7 +208,7 @@ extension Job.Write {
     }
 
     public static func end(
-        _ question: Int,
+        _ question: Job.Question.Number,
         by: String,
         at m: Time.Instant,
         on c: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable
@@ -222,7 +223,7 @@ extension Job.Write {
 
 extension Job.Write {
     public static func restate(
-        _ question: Int,
+        _ question: Job.Question.Number,
         text: String,
         on c: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable
     ) throws(Job.Refusal) -> Job.Question {
@@ -237,26 +238,26 @@ extension Job.Write {
 extension Job.Write {
     static func line(_ text: String) -> Bool { !text.allSatisfy(\.isWhitespace) && !text.contains(where: \.isNewline) }
 
-    static func unheld(_ job: Int, by: String, at m: Time.Instant, on c: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(Job.Refusal) {
+    static func unheld(_ job: Job.Number, by: String, at m: Time.Instant, on c: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(Job.Refusal) {
         let other = try Job.Refusal.database { () throws(ISO.`9075`.Error) in
             try Job.Claim.where { $0.job.eq(job) && $0.by.neq(by) }.live(at: m).order { $0.claimed }.limit(1).fetch.one(c)
         }
         if let other { throw .held(by: other.by, until: other.until) }
     }
 
-    static func known(_ jobs: [Int], on c: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(Job.Refusal) {
+    static func known(_ jobs: [Job.Number], on c: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(Job.Refusal) {
         guard !jobs.isEmpty else { return }
         let found = try Job.Refusal.database { () throws(ISO.`9075`.Error) in try Job.where { $0.number.in(jobs) }.fetch.count(c) }
         guard Int(clamping: found) == jobs.count else { throw .notFound }
     }
 
-    static func next(_ largest: some SQL.Statement<Int?>, on c: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Int {
-        (try largest.fetch.one(c).flatMap { $0 } ?? 0) + 1
+    static func next<Tag>(_ largest: some SQL.Statement<Tagged<Tag, Int>?>, on c: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Tagged<Tag, Int> {
+        Tagged((try largest.fetch.one(c).flatMap { $0 }?.underlying ?? 0) + 1)
     }
 
-    static func reserve(on c: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable, _ row: (Int) -> Job) throws(Job.Refusal) -> Int {
+    static func reserve(on c: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable, _ row: (Job.Number) -> Job) throws(Job.Refusal) -> Job.Number {
         for _ in 0..<attempts {
-            let added = try Job.Refusal.database { () throws(ISO.`9075`.Error) -> Int? in
+            let added = try Job.Refusal.database { () throws(ISO.`9075`.Error) -> Job.Number? in
                 let number = try next(Job.select { $0.number.max() }, on: c)
                 let candidate = row(number)
                 return try Job.insert(values: { candidate }, existing: { $0.number }).changed(c) == 1 ? number : nil
@@ -266,9 +267,9 @@ extension Job.Write {
         throw .unavailable
     }
 
-    static func reserve(on c: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable, _ row: (Int) -> Job.Question.Row) throws(Job.Refusal) -> Int {
+    static func reserve(on c: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable, _ row: (Job.Question.Number) -> Job.Question.Row) throws(Job.Refusal) -> Job.Question.Number {
         for _ in 0..<attempts {
-            let added = try Job.Refusal.database { () throws(ISO.`9075`.Error) -> Int? in
+            let added = try Job.Refusal.database { () throws(ISO.`9075`.Error) -> Job.Question.Number? in
                 let number = try next(Job.Question.Row.select { $0.number.max() }, on: c)
                 let candidate = row(number)
                 return try Job.Question.Row.insert(values: { candidate }, existing: { $0.number }).changed(c) == 1 ? number : nil

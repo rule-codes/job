@@ -9,7 +9,7 @@ extension Job.Laws {
         found.expect(try await f.ledger.question(number: question.number).text == "Which one, now?", "a restated text does not read back")
         found.expect(await f.refuses { () throws(Job.Refusal) in try await f.ledger.restate(question: question.number, text: " ") }, "a text of white space is kept")
         found.expect(
-            await f.refusal { () throws(Job.Refusal) in try await f.ledger.restate(question: question.number + 1, text: "Who?") } == .notFound,
+            await f.refusal { () throws(Job.Refusal) in try await f.ledger.restate(question: Job.Question.Number(question.number.underlying + 1), text: "Who?") } == .notFound,
             "a question the ledger does not hold is restated"
         )
         _ = try await f.ledger.answer(question: question.number, by: "owner", text: "This one.", approved: true)

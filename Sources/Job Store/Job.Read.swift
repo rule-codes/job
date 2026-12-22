@@ -9,7 +9,7 @@ extension Job {
 }
 
 extension Job.Read {
-    public static func status(_ number: Int, at m: Time.Instant, on c: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(Job.Refusal) -> Job.Status {
+    public static func status(_ number: Job.Number, at m: Time.Instant, on c: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(Job.Refusal) -> Job.Status {
         let status = try Job.Refusal.database { () throws(ISO.`9075`.Error) -> Job.Status? in
             let chosen = Job.where { $0.number.eq(number) }
             guard let job = try chosen.fetch.one(c), let read = try chosen.select({ ($0.text(at: m), $0.standing(at: m)) }).fetch.one(c) else {
@@ -49,8 +49,8 @@ extension Job.Read {
     }
 
     public static func amendments(
-        of job: Int,
-        after: Int?,
+        of job: Job.Number,
+        after: Job.Amendment.Number?,
         limit: Cardinal,
         on c: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable
     ) throws(Job.Refusal) -> SQL.Page<Job.Amendment> {
@@ -61,7 +61,7 @@ extension Job.Read {
             let before =
                 first.number == 1
                 ? added
-                : try Job.Amendment.Row.where { $0.job.eq(job) && $0.number.eq(first.number - 1) }.select { $0.text }.fetch.one(c) ?? added
+                : try Job.Amendment.Row.where { $0.job.eq(job) && $0.number.eq(Job.Amendment.Number(first.number.underlying - 1)) }.select { $0.text }.fetch.one(c) ?? added
             let replaced = [before] + page.rows.dropLast().map(\.text)
             let amendments = zip(page.rows, replaced).map { row, replaced in
                 Job.Amendment(job: row.job, number: row.number, by: row.by, at: row.at, text: row.text, replaced: replaced)
@@ -73,9 +73,9 @@ extension Job.Read {
     }
 
     public static func jobs(
-        numbers: [Int]?,
+        numbers: [Job.Number]?,
         standings: [Job.Standing]?,
-        before: Int?,
+        before: Job.Number?,
         limit: Cardinal,
         at m: Time.Instant,
         on c: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable
@@ -90,8 +90,8 @@ extension Job.Read {
     }
 
     public static func claims(
-        of job: Int,
-        after: Int?,
+        of job: Job.Number,
+        after: Job.Claim.Number?,
         limit: Cardinal,
         on c: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable
     ) throws(Job.Refusal) -> SQL.Page<Job.Claim> {
@@ -104,8 +104,8 @@ extension Job.Read {
     }
 
     public static func reports(
-        of job: Int,
-        after: Int?,
+        of job: Job.Number,
+        after: Job.Report.Number?,
         limit: Cardinal,
         on c: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable
     ) throws(Job.Refusal) -> SQL.Page<Job.Report> {
@@ -121,7 +121,7 @@ extension Job.Read {
         return found
     }
 
-    public static func question(_ number: Int, on c: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(Job.Refusal) -> Job.Question {
+    public static func question(_ number: Job.Question.Number, on c: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(Job.Refusal) -> Job.Question {
         let found = try Job.Refusal.database { () throws(ISO.`9075`.Error) in
             try questions(Job.Question.Row.where { $0.number.eq(number) }, limit: 1, on: c).rows.first
         }
@@ -131,7 +131,7 @@ extension Job.Read {
 
     public static func questions(
         open: Bool,
-        after: Int?,
+        after: Job.Question.Number?,
         limit: Cardinal,
         at m: Time.Instant,
         on c: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable

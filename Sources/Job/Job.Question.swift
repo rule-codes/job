@@ -6,22 +6,22 @@ public import Time
 extension Job {
     @Coded
     public struct Question: JSON.Coded, Hashable, Sendable {
-        public let number: Int
+        public let number: Number
         public let subject: String
         public let by: String
         public let asked: Time.Instant
         public let text: String
-        public let jobs: [Int]
+        public let jobs: [Job.Number]
         public let answer: Answer?
         public let ended: Time.Instant?
 
         public init(
-            number: Int,
+            number: Number,
             subject: String,
             by: String,
             asked: Time.Instant,
             text: String,
-            jobs: [Int] = [],
+            jobs: [Job.Number] = [],
             answer: Answer? = nil,
             ended: Time.Instant? = nil
         ) {

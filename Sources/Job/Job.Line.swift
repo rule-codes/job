@@ -9,13 +9,13 @@ extension Job {
     @Selection
     @Coded
     public struct Line: JSON.Coded, Hashable, Sendable {
-        public let job: Int
+        public let job: Job.Number
         public let holder: String?
         @Column(as: Job.Report.Outcome.RawRepresentation?.self) public let outcome: Job.Report.Outcome?
         public let summary: String?
         @Column(as: Time.Instant.Offset<Time.Epoch.Unix, Time.Second>?.self) public let reported: Time.Instant?
 
-        public init(job: Int, holder: String?, outcome: Job.Report.Outcome?, summary: String?, reported: Time.Instant?) {
+        public init(job: Job.Number, holder: String?, outcome: Job.Report.Outcome?, summary: String?, reported: Time.Instant?) {
             self.job = job
             self.holder = holder
             self.outcome = outcome

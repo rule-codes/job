@@ -4,8 +4,8 @@ public import Time
 
 extension Job.Report {
     public enum Waits: Hashable, Sendable {
-        case job(Int)
-        case question(Int)
+        case job(Job.Number)
+        case question(Job.Question.Number)
         case date(Time.Instant)
         case working(String)
     }
@@ -20,11 +20,11 @@ extension Job.Report.Waits: LosslessStringConvertible {
         switch kind {
         case "job":
             guard let number = Int(value) else { return nil }
-            self = .job(number)
+            self = .job(Job.Number(number))
 
         case "question":
             guard let number = Int(value) else { return nil }
-            self = .question(number)
+            self = .question(Job.Question.Number(number))
 
         case "date":
             guard let seconds = Int64(value) else { return nil }
