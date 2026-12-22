@@ -9,7 +9,7 @@ extension Job.Laws {
 }
 
 extension Job.Laws.Found {
-    public mutating func expect(_ holds: Bool, _ violation: @autoclosure () -> String) {
+    package mutating func expect(_ holds: Bool, _ violation: @autoclosure () -> String) {
         if !holds { list.append(violation()) }
     }
 }
