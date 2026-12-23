@@ -87,7 +87,6 @@ let package = Package(
                 .target(name: "Job"),
                 .target(name: "Job Schema"),
                 .target(name: "Job Store"),
-                .product(name: "Cardinal Test Support", package: "cardinal"),
                 .product(name: "Time Test Support", package: "time"),
             ]
         ),
