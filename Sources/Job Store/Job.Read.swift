@@ -56,7 +56,7 @@ extension Job.Read {
     ) throws(Job.Refusal) -> SQL.Page<Job.Amendment> {
         let page = try Job.Refusal.database { () throws(ISO.`9075`.Error) -> SQL.Page<Job.Amendment>? in
             guard let added = try Job.where({ $0.number.eq(job) }).select({ $0.text }).fetch.one(c) else { return nil }
-            let page = try Job.Amendment.Row.where { $0.job.eq(job) && $0.number.gt(after ?? 0) }.order { $0.number }.fetch.page(c, limit: limit)
+            let page = try Job.Amendment.Row.where { $0.job.eq(job) }.fetch.page(c, unique: { $0.number.asc() }, after: after, limit: limit).page
             guard let first = page.rows.first else { return SQL.Page(rows: [], more: false) }
             let before = try Job.Amendment.Row.where { $0.job.eq(job) && $0.number.lt(first.number) }.order { $0.number.desc() }.limit(1).select { $0.text }.fetch.one(c) ?? added
             let replaced = [before] + page.rows.dropLast().map(\.text)
@@ -79,10 +79,9 @@ extension Job.Read {
     ) throws(Job.Refusal) -> SQL.Page<Job.Line> {
         try Job.Refusal.database { () throws(ISO.`9075`.Error) in
             var chosen = Job.all.made(at: m)
-            if let before { chosen = chosen.where { $0.number.lt(before) } }
             if let numbers { chosen = chosen.where { $0.number.in(numbers) } }
             if let standings { chosen = chosen.stands(standings, at: m) }
-            return try chosen.order { $0.number.desc() }.select { Job.Line.columns(of: $0, at: m) }.fetch.page(c, limit: limit)
+            return try chosen.select { Job.Line.columns(of: $0, at: m) }.fetch.page(c, unique: { $0.number.desc() }, after: before, limit: limit).page
         }
     }
 
@@ -94,7 +93,7 @@ extension Job.Read {
     ) throws(Job.Refusal) -> SQL.Page<Job.Claim> {
         let page = try Job.Refusal.database { () throws(ISO.`9075`.Error) -> SQL.Page<Job.Claim>? in
             guard try Job.where({ $0.number.eq(job) }).fetch.exists(c) else { return nil }
-            return try Job.Claim.where { $0.job.eq(job) && $0.number.gt(after ?? 0) }.order { $0.number }.fetch.page(c, limit: limit)
+            return try Job.Claim.where { $0.job.eq(job) }.fetch.page(c, unique: { $0.number.asc() }, after: after, limit: limit).page
         }
         guard let page else { throw .notFound }
         return page
@@ -108,7 +107,7 @@ extension Job.Read {
     ) throws(Job.Refusal) -> SQL.Page<Job.Report> {
         let found = try Job.Refusal.database { () throws(ISO.`9075`.Error) -> SQL.Page<Job.Report>? in
             guard try Job.where({ $0.number.eq(job) }).fetch.exists(c) else { return nil }
-            let page = try Job.Report.Row.where { $0.job.eq(job) && $0.number.gt(after ?? 0) }.order { $0.number }.fetch.page(c, limit: limit)
+            let page = try Job.Report.Row.where { $0.job.eq(job) }.fetch.page(c, unique: { $0.number.asc() }, after: after, limit: limit).page
             let numbers = page.rows.map(\.number)
             let measures = try Job.Measure.Row.where { $0.job.eq(job) && $0.report.in(numbers) }.order { ($0.report, $0.name) }.fetch.all(c)
             let measured = Dictionary(grouping: measures, by: \.report)
@@ -120,7 +119,7 @@ extension Job.Read {
 
     public static func question(_ number: Job.Question.Number, on c: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(Job.Refusal) -> Job.Question {
         let found = try Job.Refusal.database { () throws(ISO.`9075`.Error) in
-            try questions(Job.Question.Row.where { $0.number.eq(number) }, limit: 1, on: c).rows.first
+            try questions(Job.Question.Row.where { $0.number.eq(number) }, after: nil, limit: 1, on: c).rows.first
         }
         guard let found else { throw .notFound }
         return found
@@ -134,17 +133,18 @@ extension Job.Read {
         on c: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable
     ) throws(Job.Refusal) -> SQL.Page<Job.Question> {
         try Job.Refusal.database { () throws(ISO.`9075`.Error) in
-            let chosen = Job.Question.Row.where { $0.number.gt(after ?? 0) }
-            return try questions(settled == .included ? chosen : chosen.open(at: m), limit: limit, on: c)
+            let chosen = Job.Question.Row.all
+            return try questions(settled == .included ? chosen : chosen.open(at: m), after: after, limit: limit, on: c)
         }
     }
 
     static func questions(
         _ chosen: SQL.Where<Job.Question.Row>,
+        after: Job.Question.Number?,
         limit: Cardinal,
         on c: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable
     ) throws(ISO.`9075`.Error) -> SQL.Page<Job.Question> {
-        let page = try chosen.order { $0.number }.fetch.page(c, limit: limit)
+        let page = try chosen.fetch.page(c, unique: { $0.number.asc() }, after: after, limit: limit).page
         let numbers = page.rows.map(\.number)
         let waiting = try Job.Question.Waiting.where { $0.question.in(numbers) }.order { ($0.question, $0.job) }.fetch.all(c)
         let answers = try Job.Question.Answer.where { $0.question.in(numbers) }.fetch.all(c)
