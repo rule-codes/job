@@ -61,6 +61,7 @@ let package = Package(
         .target(
             name: "Job Schema",
             dependencies: [
+                .target(name: "Job"),
                 .product(name: "SQL", package: "sql"),
                 .product(name: "SQL Macros", package: "sql"),
                 .product(name: "SQL Migrations", package: "sql"),

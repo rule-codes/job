@@ -227,7 +227,7 @@ extension Job.Laws {
     }
 
     public static func J21<Database>(_ f: Fixture<Database>, _ found: inout Found) async throws(Job.Refusal) {
-        let migrator = Job_Schema.migrator(for: Database.self)
+        let migrator = Job.Schema.migrator(for: Database.self)
         found.expect(migrator.duplicate == nil, "two migrations share a version")
         found.expect(migrator.names == migrator.names.indices.map { "Job \($0 + 1)" }, "the migrations are not one per version, in order: \(migrator.names)")
         let job = try await f.job()

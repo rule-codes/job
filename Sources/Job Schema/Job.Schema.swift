@@ -3,10 +3,12 @@ public import SQL
 import SQL_Macros
 public import SQL_Migrations
 
-// UNFROZEN: a namespace without cases has no layout to fix
-public enum Job_Schema {}
+extension Job {
+    // UNFROZEN: a namespace without cases has no layout to fix
+    public enum Schema {}
+}
 
-extension Job_Schema {
+extension Job.Schema {
     public static func migrations<Database: ISO.`9075`.Database>(
         for database: Database.Type = Database.self
     ) -> [SQL.Migration<Database.Connection>] {

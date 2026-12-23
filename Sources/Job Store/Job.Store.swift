@@ -19,7 +19,7 @@ extension Job {
 
 extension Job.Store {
     public func install() async throws(SQL.Migrator<Database>.Error) {
-        try await Job_Schema.migrator(for: Database.self).migrate(database)
+        try await Job.Schema.migrator(for: Database.self).migrate(database)
     }
 
     func write<Value: Sendable>(

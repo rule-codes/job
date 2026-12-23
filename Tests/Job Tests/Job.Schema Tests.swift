@@ -12,11 +12,11 @@ import SQLite
 import SQLite_SQL
 import Testing
 
-@Suite(.timeLimit(.minutes(1))) struct `Job_Schema Tests` {
+@Suite(.timeLimit(.minutes(1))) struct `Job.Schema Tests` {
     @Test func `the lock names every migration in the order it runs, and none has changed since`() async throws {
         let root = String(#filePath).split(separator: "/", omittingEmptySubsequences: false).dropLast(3).joined(separator: "/")
         let locked = try String(contentsOfFile: "\(root)/Sources/Job Schema/Migrations.lock", encoding: .utf8)
-        let migrator = Job_Schema.migrator(for: SQL.Recording.self)
+        let migrator = Job.Schema.migrator(for: SQL.Recording.self)
         let violations = try await SQL_Test_Support::Laws.violations(of: migrator, locked: locked)
         let lock = try await SQL_Test_Support::Laws.lock(of: migrator)
         #expect(violations.isEmpty, "Migrations.lock should read:\n\(lock)")
@@ -24,7 +24,7 @@ import Testing
 
     @Test func `a fresh SQLite database holds the tables the ledger reads and writes`() async throws {
         let database = try SQLite.Database()
-        try await Job_Schema.migrator(for: SQLite.Database.self).migrate(database)
+        try await Job.Schema.migrator(for: SQLite.Database.self).migrate(database)
         let migrated = try await database.schema().tables.filter { $0.name != "_sql_migrations" }
         #expect(Self.sorted(migrated) == Self.declared)
     }
@@ -34,13 +34,13 @@ import Testing
         let database = PostgreSQL.Test.Database.database
         _ = try await database.execute("DROP SCHEMA public CASCADE")
         _ = try await database.execute("CREATE SCHEMA public")
-        try await Job_Schema.migrator(for: PostgreSQL.Database.self).migrate(database)
+        try await Job.Schema.migrator(for: PostgreSQL.Database.self).migrate(database)
         let migrated = try await database.schema().tables.filter { $0.name != "_sql_migrations" }
         #expect(Self.sorted(migrated) == Self.declared)
     }
 }
 
-extension `Job_Schema Tests` {
+extension `Job.Schema Tests` {
     struct Table: Equatable, CustomStringConvertible {
         let name: String
         let columns: [Column]
