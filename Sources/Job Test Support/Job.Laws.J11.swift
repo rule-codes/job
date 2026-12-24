@@ -110,7 +110,7 @@ extension Job.Laws {
             found.expect(try await f.status(job.number).standing == standing, "a job whose latest report says \(outcome) does not stand \(standing)")
             let moment = f.now
             let counted = try await f.database.read(lifting: Job.Refusal.self) { c throws(Job.Refusal) in
-                try Job.Refusal.database { () throws(ISO.`9075`.Error) in
+                try Job.Refusal.database { () throws(ISO.`9075`.`3`.Error) in
                     (
                         Int(clamping: try Job.all.stands([standing], at: moment).fetch.count(c)),
                         Int(clamping: try Job.all.stands(Job.Standing.allCases.filter { $0 != standing }, at: moment).fetch.count(c))
@@ -244,7 +244,7 @@ extension Job.Laws {
         let moment = f.now
         let read = await f.refusal { () throws(Job.Refusal) in
             try await f.database.read(lifting: Job.Refusal.self) { c throws(Job.Refusal) in
-                try Job.Refusal.database { () throws(ISO.`9075`.Error) in
+                try Job.Refusal.database { () throws(ISO.`9075`.`3`.Error) in
                     _ = try Job.all.select { ($0.number, $0.text(at: moment), $0.standing(at: moment), $0.held(at: moment), $0.questioned(at: moment)) }.fetch.all(c)
                     _ = try Job.Amendment.Row.all.fetch.all(c)
                     _ = try Job.Claim.all.fetch.all(c)

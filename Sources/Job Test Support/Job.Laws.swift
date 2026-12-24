@@ -8,11 +8,11 @@ extension Job {
 }
 
 extension Job.Laws {
-    public typealias Law<Database: ISO.`9075`.Database> = @Sendable (Fixture<Database>, inout Found) async throws(Job.Refusal) -> Void
+    public typealias Law<Database: ISO.`9075`.`3`.Database> = @Sendable (Fixture<Database>, inout Found) async throws(Job.Refusal) -> Void
 
     public static var start: Time.Instant { .init(secondsSinceUnixEpoch: 1_800_000_000) }
 
-    public static func violations<Database: ISO.`9075`.Database>(
+    public static func violations<Database: ISO.`9075`.`3`.Database>(
         of make: @escaping @Sendable () async -> Database?
     ) async -> [String: [String]] {
         var found: [String: [String]] = [:]
@@ -23,7 +23,7 @@ extension Job.Laws {
         return found
     }
 
-    public static func all<Database: ISO.`9075`.Database>(of database: Database.Type = Database.self) -> [(rule: String, law: Law<Database>)] {
+    public static func all<Database: ISO.`9075`.`3`.Database>(of database: Database.Type = Database.self) -> [(rule: String, law: Law<Database>)] {
         [
             ("J1", J1), ("J2", J2), ("J3", J3), ("J4", J4), ("J5", J5), ("J6", J6), ("J7", J7),
             ("J8", J8), ("J9", J9), ("J10", J10), ("J11", J11), ("J12", J12), ("J13", J13), ("J14", J14),
@@ -31,7 +31,7 @@ extension Job.Laws {
         ]
     }
 
-    static func run<Database: ISO.`9075`.Database>(
+    static func run<Database: ISO.`9075`.`3`.Database>(
         _ law: Law<Database>,
         installed: Bool,
         on make: @Sendable () async -> Database?

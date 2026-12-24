@@ -22,7 +22,7 @@ extension Job.Refusal: CustomStringConvertible {
 }
 
 extension Job.Refusal: SQL.Failure {
-    public init(_ error: ISO.`9075`.Error) {
+    public init(_ error: ISO.`9075`.`3`.Error) {
         self = .unavailable
     }
 }

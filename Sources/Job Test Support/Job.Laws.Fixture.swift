@@ -5,7 +5,7 @@ public import Job_Store
 public import Time_Test_Support
 
 extension Job.Laws {
-    public struct Fixture<Database: ISO.`9075`.Database>: Sendable {
+    public struct Fixture<Database: ISO.`9075`.`3`.Database>: Sendable {
         public let store: Job.Store<Database>
         public let clock: Clock
 
@@ -99,7 +99,7 @@ extension Job.Laws.Fixture {
 
     func rows<Table: SQL.Table>(of table: Table.Type) async throws(Job.Refusal) -> Int {
         try await database.read(lifting: Job.Refusal.self) { c throws(Job.Refusal) in
-            try Job.Refusal.database { () throws(ISO.`9075`.Error) in Int(clamping: try Table.all.fetch.count(c)) }
+            try Job.Refusal.database { () throws(ISO.`9075`.`3`.Error) in Int(clamping: try Table.all.fetch.count(c)) }
         }
     }
 }
