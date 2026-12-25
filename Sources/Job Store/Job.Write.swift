@@ -79,21 +79,13 @@ extension Job.Write {
             try Job.Claim.where { $0.job.eq(job) && $0.by.eq(by) }.live(at: m).order { $0.number.desc() }.limit(1).fetch.one(c)
         }
         if let own {
-            let reported = try Job.Refusal.database { () throws(ISO.`9075`.`3`.Error) in
-                try Job.Report.Row.where { $0.job.eq(job) && $0.by.eq(by) && $0.at.gte(#bind(own.claimed)) }.fetch.exists(c)
-            }
-            if !reported {
-                try Job.Refusal.database { () throws(ISO.`9075`.`3`.Error) in
-                    try Job.Claim.where { $0.job.eq(job) && $0.number.eq(own.number) }.update {
-                        $0.until = #bind(until)
-                        $0.renewed = #bind(m)
-                    }.execute(c)
-                }
-                return Job.Claim(job: job, number: own.number, by: by, claimed: own.claimed, until: until, renewed: m)
-            }
             try Job.Refusal.database { () throws(ISO.`9075`.`3`.Error) in
-                try Job.Claim.where { $0.job.eq(job) && $0.number.eq(own.number) }.update { $0.released = #bind(m) }.execute(c)
+                try Job.Claim.where { $0.job.eq(job) && $0.number.eq(own.number) }.update {
+                    $0.until = #bind(until)
+                    $0.renewed = #bind(m)
+                }.execute(c)
             }
+            return Job.Claim(job: job, number: own.number, by: by, claimed: own.claimed, until: until, renewed: m)
         }
         return try Job.Refusal.database { () throws(ISO.`9075`.`3`.Error) in
             let claim = Job.Claim(job: job, number: try next(Job.Claim.where { $0.job.eq(job) }.select { $0.number.max() }, on: c), by: by, claimed: m, until: until)
