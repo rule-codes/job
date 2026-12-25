@@ -13,8 +13,9 @@ extension Job.Schema {
         for database: Database.Type = Database.self
     ) -> [SQL.Migration<Database.Connection>] {
         [
-            SQL.Migration(name: "Job 1") { (connection: borrowing Database.Connection) throws(ISO.`9075`.`3`.Error) in
-                for statement in [
+            SQL.Migration(
+                name: "Job 1",
+                statements: [
                     #sql(#"CREATE TABLE "ledgerJobs" ("number" BIGINT NOT NULL PRIMARY KEY, "text" TEXT NOT NULL, "added" BIGINT, "opens" BIGINT)"#, as: Void.self),
                     #sql(
                         #"CREATE TABLE "ledgerAmendments" ("job" BIGINT NOT NULL, "number" BIGINT NOT NULL, "by" TEXT NOT NULL, "at" BIGINT NOT NULL, "text" TEXT NOT NULL, PRIMARY KEY ("job", "number"))"#,
@@ -45,10 +46,8 @@ extension Job.Schema {
                         as: Void.self
                     ),
                     #sql(#"CREATE TABLE "ledgerEndings" ("question" BIGINT NOT NULL PRIMARY KEY, "by" TEXT NOT NULL, "at" BIGINT NOT NULL)"#, as: Void.self),
-                ] {
-                    _ = try connection.execute(statement.query)
-                }
-            }
+                ]
+            )
         ]
     }
 
