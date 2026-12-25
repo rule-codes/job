@@ -1,9 +1,11 @@
 public import JSON
 public import JSON_Macros
 internal import JSON_Time
+import Product_Macro
 public import Time
 
 extension Job {
+    @Memberwise
     @Coded
     public struct Amendment: JSON.Coded, Hashable, Sendable {
         public let job: Job.Number
@@ -12,14 +14,5 @@ extension Job {
         public let at: Time.Instant
         public let text: String
         public let replaced: String
-
-        public init(job: Job.Number, number: Number, by: String, at: Time.Instant, text: String, replaced: String) {
-            self.job = job
-            self.number = number
-            self.by = by
-            self.at = at
-            self.text = text
-            self.replaced = replaced
-        }
     }
 }

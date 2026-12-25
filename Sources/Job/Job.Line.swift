@@ -1,11 +1,13 @@
 public import JSON
 public import JSON_Macros
 internal import JSON_Time
+import Product_Macro
 public import SQL
 import SQL_Macros
 public import Time
 
 extension Job {
+    @Memberwise
     @Selection
     @Coded
     public struct Line: JSON.Coded, Hashable, Sendable {
@@ -14,14 +16,6 @@ extension Job {
         @Column(as: Job.Report.Outcome.RawRepresentation?.self) public let outcome: Job.Report.Outcome?
         public let summary: String?
         @Column(as: Time.Instant.Offset<Time.Epoch.Unix, Time.Second>?.self) public let reported: Time.Instant?
-
-        public init(job: Job.Number, holder: String?, outcome: Job.Report.Outcome?, summary: String?, reported: Time.Instant?) {
-            self.job = job
-            self.holder = holder
-            self.outcome = outcome
-            self.summary = summary
-            self.reported = reported
-        }
     }
 }
 
