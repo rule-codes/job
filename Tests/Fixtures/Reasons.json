@@ -1,0 +1,16 @@
+[
+  {
+    "place": "Sources/Job/Job.Refusal+JSON.Coded.swift parse call",
+    "digest": "a9c7a73a590970d0-281a6e60895a6fac",
+    "claim": "safe",
+    "reason": "object, the stored value in this file, is the whole reader: JSON.Object of four members named by ASCII literals, whose values are JSON.String() and Time.Instant.coder, a number of seconds in Int64. It takes a JSON.Span.Stream, so no parser over a collection, whose steps can stop, stands in it. Text that is broken or is no refusal is answered with a thrown JSON.Error.",
+    "writer": 9624
+  },
+  {
+    "place": "Sources/Job/Job.Refusal+JSON.Coded.swift serialize call",
+    "digest": "9ff5219d08e00f89-281a6e60895a6fac",
+    "claim": "safe",
+    "reason": "object, the stored value in this file, is the whole writer: JSON.Object of four members named by ASCII literals, whose values are JSON.String() and Time.Instant.coder, a number of seconds in Int64. members, built in the switch above it, holds only strings and a moment, no JSON.Number in its original text and no array or object that nests. Every String and every Int64 can be written.",
+    "writer": 9624
+  }
+]

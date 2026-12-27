@@ -1,3 +1,4 @@
+import Byte
 import HTTP
 import HTTP_Router
 import HTTP_Router_Interface
@@ -89,4 +90,40 @@ import Time
             #expect(try Job.Refusal.deserialize(refusal.json) == refusal)
         }
     }
+
+    @Test func `a refusal of an unknown kind does not read`() {
+        #expect(throws: JSON.Error.typeMismatch(expected: "a refusal of the ledger", got: "lost")) { try Job.Refusal.deserialize(["refusal": "lost"] as JSON) }
+    }
+
+    @Test(arguments: [
+        Job.Refusal.unreadable(""), .unreadable("\u{0}\u{1F}\"\\/\n\u{7F}\u{80}\u{2028}é漢\u{10FFFF}"), .unreadable(String(repeating: "é\n", count: 1000)),
+        .held(by: "é", until: Time.Instant(secondsSinceUnixEpoch: .min)), .held(by: "", until: Time.Instant(secondsSinceUnixEpoch: .max)),
+    ])
+    func `a refusal reads back whatever text and moment it holds`(refusal: Job.Refusal) throws {
+        #expect(try Self.read(Self.written(refusal)) == refusal)
+    }
+
+    @Test func `a refusal that breaks off is not read, and one with a wrong byte is read or refused`() throws {
+        let whole = try Self.written(.held(by: "é\n", until: Time.Instant(secondsSinceUnixEpoch: 1)))
+        for end in whole.indices {
+            #expect(throws: JSON.Error.self) { try Self.read(Array(whole[..<end])) }
+            for wrong: UInt8 in [0x00, 0x22, 0x5C, 0x7B, 0x80, 0xC3, 0xFF] {
+                var broken = whole
+                broken[end] = Byte(wrong)
+                let read = Result { () throws(JSON.Error) in try Self.read(broken) }
+                if case .success(let refusal) = read, case .held = refusal { continue }
+                #expect(throws: JSON.Error.self, "byte \(wrong) at \(end) makes another refusal") { try read.get() }
+            }
+        }
+    }
+}
+
+extension `Job.Ledger API Tests` {
+    static func written(_ refusal: Job.Refusal) throws(JSON.Error) -> [Byte] {
+        var bytes: [UInt8] = []
+        try Job.Refusal.coder.serialize(refusal, into: &bytes)
+        return bytes.map { Byte($0) }
+    }
+
+    static func read(_ bytes: [Byte]) throws(JSON.Error) -> Job.Refusal { try Job.Refusal.coder.parse(bytes.span) }
 }

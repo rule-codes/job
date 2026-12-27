@@ -34,12 +34,14 @@ extension Job.Refusal.Coder {
     }
 
     public func serialize(_ output: borrowing Job.Refusal, into buffer: inout [Swift.UInt8]) throws(JSON.Error) {
-        switch copy output {
-        case .notFound: try object.serialize(("notFound", nil, nil, nil), into: &buffer)
-        case .held(let by, let until): try object.serialize(("held", by, until, nil), into: &buffer)
-        case .unreadable(let reason): try object.serialize(("unreadable", nil, nil, reason), into: &buffer)
-        case .unavailable: try object.serialize(("unavailable", nil, nil, nil), into: &buffer)
-        }
+        let members: (Swift.String, Swift.String?, Time.Instant?, Swift.String?) =
+            switch copy output {
+            case .notFound: ("notFound", nil, nil, nil)
+            case .held(let by, let until): ("held", by, until, nil)
+            case .unreadable(let reason): ("unreadable", nil, nil, reason)
+            case .unavailable: ("unavailable", nil, nil, nil)
+            }
+        try object.serialize(members, into: &buffer)
     }
 }
 
