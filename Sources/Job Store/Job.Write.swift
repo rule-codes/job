@@ -35,7 +35,12 @@ extension Job.Write {
         guard wanted.allSatisfy({ !$0.text.allSatisfy(\.isWhitespace) }) else { throw .unreadable("a job has a text") }
         guard wanted.allSatisfy({ $0.opens.map { $0 > m } ?? true }) else { throw .unreadable("the time a job opens lies after its adding") }
         let first = try reserve(on: c) { number in Job(number: number, text: head.text, added: m, opens: head.opens) }
-        let jobs = wanted.enumerated().map { offset, job in Job(number: Job.Number(first.underlying + offset), text: job.text, added: m, opens: job.opens) }
+        var latest: Job.Number?
+        let jobs = try wanted.map { job throws(Job.Refusal) in
+            let number = if let latest { try Job.Refusal.database { () throws(ISO.`9075`.`3`.Error) in try following(latest) } } else { first }
+            latest = number
+            return Job(number: number, text: job.text, added: m, opens: job.opens)
+        }
         let rest = Array(jobs.dropFirst())
         if !rest.isEmpty { try Job.Refusal.database { () throws(ISO.`9075`.`3`.Error) in try Job.insert { rest }.execute(c) } }
         return jobs
@@ -57,8 +62,11 @@ extension Job.Write {
         }
         let replaced = latest?.text ?? job.text
         guard replaced != text else { throw .unreadable("the job has this text already") }
-        let row = Job.Amendment.Row(job: number, number: Job.Amendment.Number((latest?.number.underlying ?? 0) + 1), by: by, at: m, text: text)
-        try Job.Refusal.database { () throws(ISO.`9075`.`3`.Error) in try Job.Amendment.Row.insert { row }.execute(c) }
+        let row = try Job.Refusal.database { () throws(ISO.`9075`.`3`.Error) in
+            let row = Job.Amendment.Row(job: number, number: try following(latest?.number), by: by, at: m, text: text)
+            try Job.Amendment.Row.insert { row }.execute(c)
+            return row
+        }
         return Job.Amendment(job: number, number: row.number, by: by, at: m, text: text, replaced: replaced)
     }
 
@@ -74,7 +82,10 @@ extension Job.Write {
         guard minutes >= .one, minutes <= Job.Claim.longest else { throw .unreadable("a claim runs from 1 to \(Job.Claim.longest) minutes") }
         _ = try hold(job: job, on: c)
         try unheld(job, by: by, at: m, on: c)
-        let until = m + .seconds(Int64(Int(bitPattern: minutes)) * 60)
+        let until: Time.Instant
+        do throws(Time.Instant.Error) {
+            until = try m + Time.Minute(Int128(Int(bitPattern: minutes)))
+        } catch { throw .unreadable("a claim ends at a time the ledger can hold") }
         let own = try Job.Refusal.database { () throws(ISO.`9075`.`3`.Error) in
             try Job.Claim.where { $0.job.eq(job) && $0.by.eq(by) }.live(at: m).order { $0.number.desc() }.limit(1).fetch.one(c)
         }
@@ -244,7 +255,13 @@ extension Job.Write {
     }
 
     static func next<Tag>(_ largest: some SQL.Statement<Tagged<Tag, Int>?>, on c: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.`3`.Error) -> Tagged<Tag, Int> {
-        Tagged((try largest.fetch.one(c).flatMap { $0 }?.underlying ?? 0) + 1)
+        try following(largest.fetch.one(c).flatMap { $0 })
+    }
+
+    static func following<Tag>(_ latest: Tagged<Tag, Int>?) throws(ISO.`9075`.`3`.Error) -> Tagged<Tag, Int> {
+        let (number, overflow) = (latest?.underlying ?? 0).addingReportingOverflow(1)
+        guard !overflow else { throw .execution("no number follows the largest one") }
+        return Tagged(number)
     }
 
     static func reserve(on c: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable, _ row: (Job.Number) -> Job) throws(Job.Refusal) -> Job.Number {
