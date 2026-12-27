@@ -14,10 +14,13 @@ extension Job.Laws {
 extension Job.Laws.Clock {
     public var now: Time.Instant { moment.withLock { $0 } }
 
-    public func advance(seconds: Int64) {
-        moment.withLock { moment in
-            let later = moment + .seconds(seconds)
-            moment = later
-        }
+    public func after<Unit: Time.Unit>(_ quantity: Unit) throws(Job.Refusal) -> Time.Instant { try Self.moment(quantity, after: now) }
+
+    public func advance<Unit: Time.Unit>(_ quantity: Unit) throws(Job.Refusal) {
+        try moment.withLock { moment throws(Job.Refusal) in moment = try Self.moment(quantity, after: moment) }
+    }
+
+    private static func moment<Unit: Time.Unit>(_ quantity: Unit, after start: Time.Instant) throws(Job.Refusal) -> Time.Instant {
+        do throws(Time.Instant.Error) { return try start + quantity } catch { throw .unreadable("the clock of the laws does not reach that moment: \(error)") }
     }
 }

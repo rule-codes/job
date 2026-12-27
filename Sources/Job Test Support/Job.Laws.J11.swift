@@ -22,19 +22,19 @@ extension Job.Laws {
         let job = try await f.job()
         let first = try await f.claim(job.number, "one")
         found.expect(first.renewed == nil && first.number == 1, "a first claim is renewed, or is not the job's claim 1")
-        f.advance(minutes: 30)
+        try f.advance(minutes: 30)
         let again = try await f.claim(job.number, "one")
         found.expect(again.number == first.number && again.claimed == first.claimed && again.renewed == f.now, "a renewal is not the same claim with the time it was renewed")
-        found.expect(again.until == f.now + .seconds(5400), "a renewal does not hold the job from now")
+        found.expect(try again.until == f.after(seconds: 5400), "a renewal does not hold the job from now")
         found.expect(try await f.claims(job.number) == [again], "a renewal adds a claim, or is not kept")
         found.expect(await f.refuses { () throws(Job.Refusal) in try await f.claim(job.number, "two") }, "another renews a claim it does not hold")
         try await f.report(job.number, .partial, waits: .working("on"))
-        f.advance(minutes: 1)
+        try f.advance(minutes: 1)
         let after = try await f.claim(job.number, "one")
         found.expect(after.number == first.number && after.claimed == first.claimed && after.renewed == f.now, "a claim is not renewed after a partial report followed it")
         found.expect(try await f.claims(job.number) == [after], "a claim after a partial report is a second claim")
         try await f.report(job.number, .done)
-        f.advance(minutes: 1)
+        try f.advance(minutes: 1)
         let next = try await f.claim(job.number, "one")
         found.expect(next.number == 2 && next.renewed == nil && next.claimed == f.now, "a claim given back by an ending report is renewed")
         let other = try await f.job("Other.")
@@ -61,6 +61,7 @@ extension Job.Laws {
         found.expect(all.map(\.job) == [a.number, b.number], "a release with no job does not give back every claim of its holder: \(all.map(\.job))")
         found.expect(try await f.status(c.number).holder?.by == "two", "a release with no job gives back another's claim")
         found.expect(try await f.ledger.release(job: nil, by: "one").isEmpty, "a release with no job gives back a claim twice")
+        found.expect(await f.refuses { () throws(Job.Refusal) in try await f.ledger.release(job: nil, by: "") }, "a release by nobody is kept")
     }
 
     public static func J14<Database>(_ f: Fixture<Database>, _ found: inout Found) async throws(Job.Refusal) {
@@ -68,7 +69,7 @@ extension Job.Laws {
         let other = try await f.job("Other.")
         for summary in ["First.", "Second.", "Third."] {
             try await f.report(job.number, .partial, summary: summary, measures: [.init(name: "lines", value: 9), .init(name: "files", value: -4)], waits: .working("on"))
-            f.advance(minutes: 1)
+            try f.advance(minutes: 1)
         }
         let reports = try await f.reports(job.number)
         found.expect(reports.map(\.number) == [1, 2, 3] && reports.map(\.summary) == ["First.", "Second.", "Third."], "a job's reports are not numbered oldest first")
@@ -84,6 +85,7 @@ extension Job.Laws {
         found.expect(await refused("Did it.", [.init(name: "", value: 1)]), "a measure without a name is kept")
         found.expect(await refused("Did it.", [.init(name: "a", value: 1), .init(name: "a", value: 2)]), "measures that share a name are kept")
         found.expect(await f.refuses { () throws(Job.Refusal) in try await f.report(job.number, .done, by: "") }, "a report by nobody is kept")
+        found.expect(await f.refuses { () throws(Job.Refusal) in try await f.report(job.number, .partial, waits: .working("a\nb")) }, "a report that says in two lines how the work goes on is kept")
     }
 
     public static func J15<Database>(_ f: Fixture<Database>, _ found: inout Found) async throws(Job.Refusal) {
@@ -121,7 +123,7 @@ extension Job.Laws {
                 }
             }
             found.expect(counted == (1, 0), "the condition stands(_:at:) does not find the job \(standing) and in no other standing")
-            f.advance(minutes: 1)
+            try f.advance(minutes: 1)
         }
         let held = try await f.job("Held.")
         try await f.claim(held.number)
@@ -143,11 +145,11 @@ extension Job.Laws {
         }
         let job = try await f.job("Waits on a date.")
         found.expect(await f.refuses { () throws(Job.Refusal) in try await f.report(job.number, .blocked, waits: .date(f.now)) }, "a date that does not lie after the report is kept")
-        let date = f.now + .seconds(600)
+        let date = try f.after(seconds: 600)
         try await f.report(job.number, .blocked, waits: .date(date))
         found.expect(try await f.status(job.number).latest?.waits == .date(date), "a report does not keep the date it waits on")
         found.expect(try await f.status(job.number).waits == [.date(date)], "a wait on a date does not hold until that date")
-        f.advance(minutes: 10)
+        try f.advance(minutes: 10)
         found.expect(try await f.status(job.number).waits.isEmpty, "a wait on a date holds after it")
     }
 
@@ -163,6 +165,8 @@ extension Job.Laws {
         let named = try await f.ledger.name(question: question.number, jobs: [c.number, a.number])
         found.expect(named.jobs == [a.number, b.number, c.number], "a naming does not add its jobs to the question once each")
         found.expect(try await f.status(c.number).waits == [.question(question.number)], "a job named later is not held")
+        let unknown = await f.refusal { () throws(Job.Refusal) in try await f.ledger.name(question: question.number, jobs: [99]) }
+        found.expect(unknown == .notFound, "a naming of a job that the ledger does not hold is not refused as not found: \(String(describing: unknown))")
         let open = try await f.ledger.questions(open: true, after: nil, limit: 10).rows.map(\.number)
         found.expect(open == [question.number], "an open question is not in the list of open questions")
         _ = try await f.ledger.answer(question: question.number, by: "owner", text: "This one.", approved: true)
@@ -177,13 +181,19 @@ extension Job.Laws {
         let second = try await f.status(b.number).waits
         found.expect(first.isEmpty && second.isEmpty, "an ended question holds a job")
         found.expect(try await f.ledger.questions(open: false, after: nil, limit: 10).rows.count == 2, "the list of all questions does not hold every question")
+        found.expect(await f.refuses { () throws(Job.Refusal) in try await f.ledger.ask(subject: "a\nb", by: "one", text: "Which?", jobs: []) }, "a question with a subject of two lines is kept")
+        found.expect(await f.refuses { () throws(Job.Refusal) in try await f.ledger.ask(subject: "question", by: "", text: "Which?", jobs: []) }, "a question by nobody is kept")
+        found.expect(await f.refuses { () throws(Job.Refusal) in try await f.ledger.ask(subject: "question", by: "one", text: " ", jobs: []) }, "a question without a text is kept")
     }
 
     public static func J19<Database>(_ f: Fixture<Database>, _ found: inout Found) async throws(Job.Refusal) {
         let job = try await f.job()
         let question = try await f.ask([job.number], by: "one")
         found.expect(await f.refuses { () throws(Job.Refusal) in try await f.ledger.answer(question: question.number, by: "one", text: "Mine.", approved: true) }, "the one who asked answers")
-        f.advance(minutes: 1)
+        found.expect(await f.refuses { () throws(Job.Refusal) in try await f.ledger.answer(question: question.number, by: "", text: "This one.", approved: true) }, "an answer by nobody is kept")
+        found.expect(await f.refuses { () throws(Job.Refusal) in try await f.ledger.answer(question: question.number, by: "owner", text: " ", approved: true) }, "an answer without a text is kept")
+        found.expect(await f.refuses { () throws(Job.Refusal) in try await f.ledger.end(question: question.number, by: "") }, "an ending by nobody is kept")
+        try f.advance(minutes: 1)
         let answered = try await f.ledger.answer(question: question.number, by: "owner", text: "This one.", approved: false)
         let answer = answered.answer
         found.expect(
@@ -195,8 +205,13 @@ extension Job.Laws {
         let ended = try await f.ledger.end(question: question.number, by: "owner")
         found.expect(ended.answer == answer && ended.ended == f.now && !ended.open, "an ended question loses its answer, or does not say when it ended")
         found.expect(try await f.status(job.number).waits.isEmpty, "an ended question holds its job")
-        f.advance(minutes: 1)
+        try f.advance(minutes: 1)
         found.expect(try await f.ledger.end(question: question.number, by: "owner").ended == ended.ended, "ending a question again changes when it ended")
+        let both = try await f.ask(text: "Now?").number
+        async let one = f.refusal { () throws(Job.Refusal) in try await f.ledger.answer(question: both, by: "owner", text: "Yes.", approved: true) }
+        async let two = f.refusal { () throws(Job.Refusal) in try await f.ledger.answer(question: both, by: "editor", text: "No.", approved: false) }
+        let refusals = await [one, two].compactMap(\.self)
+        found.expect(refusals == [.unreadable("question \(both) is answered")], "of two answers at the same moment not one is kept and the other refused as answered: \(refusals)")
     }
 
     public static func J20<Database>(_ f: Fixture<Database>, _ found: inout Found) async throws(Job.Refusal) {
@@ -210,7 +225,7 @@ extension Job.Laws {
         _ = try await f.ledger.amend(job: job.number, by: "one", text: "Two.")
         _ = try await f.ledger.amend(job: job.number, by: "one", text: "Three.")
         try await f.claim(job.number)
-        f.advance(minutes: 1)
+        try f.advance(minutes: 1)
         try await f.claim(job.number)
         _ = try await f.ledger.release(job: job.number, by: "one")
         try await f.claim(job.number)
@@ -232,12 +247,12 @@ extension Job.Laws {
     public static func J21<Database>(_ f: Fixture<Database>, _ found: inout Found) async throws(Job.Refusal) {
         let migrator = Job.Schema.migrator(for: Database.self)
         found.expect(migrator.duplicate == nil, "two migrations share a version")
-        found.expect(migrator.names == migrator.names.indices.map { "Job \($0 + 1)" }, "the migrations are not one per version, in order: \(migrator.names)")
+        found.expect(migrator.names == (0...migrator.names.count).dropFirst().map { "Job \($0)" }, "the migrations are not one per version, in order: \(migrator.names)")
         let job = try await f.job()
         _ = try await f.ledger.amend(job: job.number, by: "one", text: "Two.")
         try await f.claim(job.number)
         try await f.report(job.number, .partial, measures: [.init(name: "files", value: 1)], waits: .working("on"))
-        try await f.report(job.number, .blocked, waits: .date(f.now + .seconds(60)))
+        try await f.report(job.number, .blocked, waits: .date(f.after(seconds: 60)))
         let question = try await f.ask([job.number])
         _ = try await f.ledger.answer(question: question.number, by: "owner", text: "Yes.", approved: true)
         _ = try await f.ledger.end(question: question.number, by: "owner")

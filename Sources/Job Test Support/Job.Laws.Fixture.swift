@@ -23,7 +23,9 @@ extension Job.Laws.Fixture {
 
     public var now: Time.Instant { clock.now }
 
-    public func advance(minutes: Int64) { clock.advance(seconds: minutes * 60) }
+    public func after(seconds: Int64) throws(Job.Refusal) -> Time.Instant { try clock.after(Time.Second(Int128(seconds))) }
+
+    public func advance(minutes: Int64) throws(Job.Refusal) { try clock.advance(Time.Minute(Int128(minutes))) }
 
     public func refusal<T>(_ body: () async throws(Job.Refusal) -> T) async -> Job.Refusal? {
         do throws(Job.Refusal) {
@@ -39,6 +41,18 @@ extension Job.Laws.Fixture {
             return .success(try await body())
         } catch {
             return .failure(error)
+        }
+    }
+
+    public func together<First: Sendable, Second: Sendable>(
+        _ first: @escaping @Sendable () async throws(Job.Refusal) -> First,
+        and second: @escaping @Sendable () async throws(Job.Refusal) -> Second
+    ) async throws(Job.Refusal) -> (First, Second) {
+        async let one = result(first)
+        async let two = result(second)
+        switch await (one, two) {
+        case (.success(let first), .success(let second)): return (first, second)
+        case (.failure(let refusal), _), (_, .failure(let refusal)): throw refusal
         }
     }
 
@@ -83,6 +97,13 @@ extension Job.Laws.Fixture {
 
     public func status(_ job: Job.Number) async throws(Job.Refusal) -> Job.Status {
         try await ledger.status(job: job)
+    }
+
+    func waits(of jobs: [Job]) async throws(Job.Refusal) -> [[Job.Report.Waits]] {
+        var waits: [[Job.Report.Waits]] = []
+        waits.reserveCapacity(jobs.count)
+        for job in jobs { waits.append(try await status(job.number).waits) }
+        return waits
     }
 
     public func amendments(_ job: Job.Number) async throws(Job.Refusal) -> [Job.Amendment] {

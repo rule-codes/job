@@ -24,7 +24,7 @@ extension Job.Laws {
         found.expect(opened.rows.map(\.job) == [open], "a list of open jobs holds others: \(opened.rows.map(\.job))")
         let chosen = try await f.ledger.jobs(numbers: [held, done], standings: [.held], before: nil, limit: 5)
         found.expect(chosen.rows.map(\.job) == [held], "a list of some jobs, held, holds others: \(chosen.rows.map(\.job))")
-        f.advance(minutes: 61)
+        try f.advance(minutes: 61)
         let later = try await f.ledger.jobs(numbers: [held], standings: nil, before: nil, limit: 1)
         found.expect(later.rows.first?.holder == nil && later.rows.first?.standing == .open, "a claim that ended still holds its job in the list")
     }
