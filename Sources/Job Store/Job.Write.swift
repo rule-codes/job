@@ -203,7 +203,6 @@ extension Job.Write {
     ) throws(Job.Refusal) -> Job.Question {
         let held = try hold(question: question, on: c)
         guard !by.isEmpty, !text.allSatisfy(\.isWhitespace) else { throw .unreadable("an answer names who gave it and what they said") }
-        guard by != held.by else { throw .unreadable("the one who asked does not answer") }
         guard held.answer == nil else { throw .unreadable("question \(question) is answered") }
         let answer = Job.Question.Answer(question: question, by: by, at: m, text: text, approved: verdict == .accepted)
         try Job.Refusal.database { () throws(ISO.`9075`.`3`.Error) in try Job.Question.Answer.insert { answer }.execute(c) }

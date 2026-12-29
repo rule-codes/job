@@ -189,7 +189,6 @@ extension Job.Laws {
     public static func J19<Database>(_ f: Fixture<Database>, _ found: inout Found) async throws(Job.Refusal) {
         let job = try await f.job()
         let question = try await f.ask([job.number], by: "one")
-        found.expect(await f.refuses { () throws(Job.Refusal) in try await f.ledger.answer(question: question.number, by: "one", text: "Mine.", approved: true) }, "the one who asked answers")
         found.expect(await f.refuses { () throws(Job.Refusal) in try await f.ledger.answer(question: question.number, by: "", text: "This one.", approved: true) }, "an answer by nobody is kept")
         found.expect(await f.refuses { () throws(Job.Refusal) in try await f.ledger.answer(question: question.number, by: "owner", text: " ", approved: true) }, "an answer without a text is kept")
         found.expect(await f.refuses { () throws(Job.Refusal) in try await f.ledger.end(question: question.number, by: "") }, "an ending by nobody is kept")
