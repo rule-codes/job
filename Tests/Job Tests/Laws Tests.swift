@@ -23,9 +23,9 @@ extension Job.Laws {
             #expect(found.isEmpty, "\(found.sorted { $0.key < $1.key })")
         }
 
-        @Test(.enabled(if: ProcessInfo.processInfo.environment["POSTGRES_HOST"] != nil), .postgreSQL(configuration: .test))
-        func `hold on PostgreSQL`() async {
-            let database = PostgreSQL.Test.Database.database
+        @Test(.enabled(if: ProcessInfo.processInfo.environment["POSTGRES_HOST"] != nil), .postgreSQL())
+        func `hold on PostgreSQL`() async throws {
+            let database = try PostgreSQL.Test.Database.database
             let found = await Job.Laws.violations { () async -> PostgreSQL.Database? in
                 do {
                     _ = try await database.execute("DROP SCHEMA public CASCADE")

@@ -29,9 +29,9 @@ import Testing
         #expect(Self.sorted(migrated) == Self.declared)
     }
 
-    @Test(.enabled(if: ProcessInfo.processInfo.environment["POSTGRES_HOST"] != nil), .postgreSQL(configuration: .test))
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["POSTGRES_HOST"] != nil), .postgreSQL())
     func `a fresh PostgreSQL database holds the tables the ledger reads and writes`() async throws {
-        let database = PostgreSQL.Test.Database.database
+        let database = try PostgreSQL.Test.Database.database
         _ = try await database.execute("DROP SCHEMA public CASCADE")
         _ = try await database.execute("CREATE SCHEMA public")
         try await Job.Schema.migrator(for: PostgreSQL.Database.self).migrate(database)
