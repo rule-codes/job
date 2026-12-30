@@ -30,7 +30,7 @@ extension Job.Check {
             guard !row.judged(in: jobs) else { continue }
             plan.add.append(Wanted(subject: row.subject, text: text))
         }
-        if isComplete { plan.withdraw = live.filter { job in !job.isTaken && !rows.contains { $0.names(job) } }.map(\.number) }
+        if isComplete { plan.withdraw = live.filter { job in !job.isTaken && !rows.contains { $0.names(job) } }.map { $0.number } }
         return plan
     }
 }

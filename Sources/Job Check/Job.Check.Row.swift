@@ -30,7 +30,7 @@ extension Job.Check.Row {
 
     func unlisted(by jobs: [Job.Cause.Made]) -> [String] {
         let lines = Set(jobs.flatMap { $0.text.split(separator: "\n") })
-        let listed = Set(lines.flatMap { line in [line] + line.ranges(of: ": ").map { line[..<$0.lowerBound] } })
+        let listed = Set(lines.flatMap { line in [line] + line.indices.filter { line[$0...].hasPrefix(": ") }.map { line[..<$0] } })
         return evidence.filter { !listed.contains($0[...]) }
     }
 

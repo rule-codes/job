@@ -75,6 +75,17 @@ import Time
         #expect(Job.Refusal.unavailable.description.hasSuffix("try again"))
     }
 
+    @Test(arguments: [
+        (Job.Refusal.notFound, #"{"refusal":"notFound"}"#),
+        (.held(by: "writer", until: Time.Instant(secondsSinceUnixEpoch: 1)), #"{"refusal":"held","by":"writer","until":1}"#),
+        (.unreadable("why"), #"{"refusal":"unreadable","reason":"why"}"#),
+        (.unavailable, #"{"refusal":"unavailable"}"#),
+    ])
+    func `a refusal is sent and read back`(refusal: Job.Refusal, text: String) throws {
+        #expect(try refusal.jsonString() == text)
+        #expect(try Job.Refusal(jsonString: text) == refusal)
+    }
+
     @Test func `a transport failure is an unavailable ledger and an unreadable request is said to be one`() {
         struct Broken: Swift.Error {}
         #expect(Job.Refusal.unreachable(Broken()) == .unavailable)
