@@ -1,4 +1,5 @@
 public import Job
+import Job_SQL
 import Job_Schema
 import Time_Test_Support
 
@@ -117,8 +118,8 @@ extension Job.Laws {
             let counted = try await f.database.read(lifting: Job.Refusal.self) { c throws(Job.Refusal) in
                 try Job.Refusal.database { () throws(ISO.`9075`.`3`.Error) in
                     (
-                        Int(clamping: try Job.all.stands([standing], at: moment).fetch.count(c)),
-                        Int(clamping: try Job.all.stands(Job.Standing.allCases.filter { $0 != standing }, at: moment).fetch.count(c))
+                        Int(clamping: try Job.Row.all.stands([standing], at: moment).fetch.count(c)),
+                        Int(clamping: try Job.Row.all.stands(Job.Standing.allCases.filter { $0 != standing }, at: moment).fetch.count(c))
                     )
                 }
             }
@@ -235,9 +236,9 @@ extension Job.Laws {
         _ = try await f.ledger.answer(question: question.number, by: "owner", text: "Yes.", approved: true)
         _ = try await f.ledger.end(question: question.number, by: "owner")
         let counts = [
-            try await f.rows(of: Job.self), try await f.rows(of: Job.Amendment.Row.self), try await f.rows(of: Job.Claim.self),
+            try await f.rows(of: Job.Row.self), try await f.rows(of: Job.Amendment.Row.self), try await f.rows(of: Job.Claim.Row.self),
             try await f.rows(of: Job.Report.Row.self), try await f.rows(of: Job.Measure.Row.self), try await f.rows(of: Job.Question.Row.self),
-            try await f.rows(of: Job.Question.Waiting.self), try await f.rows(of: Job.Question.Answer.self), try await f.rows(of: Job.Question.Ending.self),
+            try await f.rows(of: Job.Question.Waiting.self), try await f.rows(of: Job.Question.Answer.Row.self), try await f.rows(of: Job.Question.Ending.self),
         ]
         found.expect(counts == [1, 2, 2, 3, 2, 1, 1, 1, 1], "a write removed an earlier row: \(counts)")
         found.expect(try await f.amendments(job.number).map(\.text) == ["Two.", "Three."], "an amendment removes an earlier text")
@@ -255,21 +256,21 @@ extension Job.Laws {
         let question = try await f.ask([job.number])
         _ = try await f.ledger.answer(question: question.number, by: "owner", text: "Yes.", approved: true)
         _ = try await f.ledger.end(question: question.number, by: "owner")
-        let before = try await f.rows(of: Job.self)
+        let before = try await f.rows(of: Job.Row.self)
         found.expect(await f.reinstall(), "migrating twice fails")
-        found.expect(try await f.rows(of: Job.self) == before, "migrating twice changes what is stored")
+        found.expect(try await f.rows(of: Job.Row.self) == before, "migrating twice changes what is stored")
         let moment = f.now
         let read = await f.refusal { () throws(Job.Refusal) in
             try await f.database.read(lifting: Job.Refusal.self) { c throws(Job.Refusal) in
                 try Job.Refusal.database { () throws(ISO.`9075`.`3`.Error) in
-                    _ = try Job.all.select { ($0.number, $0.text(at: moment), $0.standing(at: moment), $0.held(at: moment), $0.questioned(at: moment)) }.fetch.all(c)
+                    _ = try Job.Row.all.select { ($0.number, $0.text(at: moment), $0.standing(at: moment), $0.held(at: moment), $0.questioned(at: moment)) }.fetch.all(c)
                     _ = try Job.Amendment.Row.all.fetch.all(c)
-                    _ = try Job.Claim.all.fetch.all(c)
+                    _ = try Job.Claim.Row.all.fetch.all(c)
                     _ = try Job.Report.Row.all.fetch.all(c)
                     _ = try Job.Measure.Row.all.fetch.all(c)
                     _ = try Job.Question.Row.all.fetch.all(c)
                     _ = try Job.Question.Waiting.all.fetch.all(c)
-                    _ = try Job.Question.Answer.all.fetch.all(c)
+                    _ = try Job.Question.Answer.Row.all.fetch.all(c)
                     _ = try Job.Question.Ending.all.fetch.all(c)
                 }
             }

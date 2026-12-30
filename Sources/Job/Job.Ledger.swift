@@ -1,7 +1,6 @@
 public import Cardinal
 public import Interface
 import JSON_Macros
-public import SQL
 
 extension Job {
     @Interface(inputConformances: ["Swift.Equatable", "Swift.Sendable", "JSON.Coded"], inputAttributes: "@Coded")
@@ -26,12 +25,12 @@ extension Job {
             func end(question: Job.Question.Number, by: String) async throws(Job.Refusal) -> Job.Question
             func restate(question: Job.Question.Number, text: String) async throws(Job.Refusal) -> Job.Question
             func status(job: Job.Number) async throws(Job.Refusal) -> Job.Status
-            func jobs(numbers: [Job.Number]?, standings: [Job.Standing]?, before: Job.Number?, limit: Cardinal) async throws(Job.Refusal) -> SQL.Page<Job.Line>
-            func amendments(job: Job.Number, after: Job.Amendment.Number?, limit: Cardinal) async throws(Job.Refusal) -> SQL.Page<Job.Amendment>
-            func claims(job: Job.Number, after: Job.Claim.Number?, limit: Cardinal) async throws(Job.Refusal) -> SQL.Page<Job.Claim>
-            func reports(job: Job.Number, after: Job.Report.Number?, limit: Cardinal) async throws(Job.Refusal) -> SQL.Page<Job.Report>
+            func jobs(numbers: [Job.Number]?, standings: [Job.Standing]?, before: Job.Number?, limit: Cardinal) async throws(Job.Refusal) -> Job.Page<Job.Line>
+            func amendments(job: Job.Number, after: Job.Amendment.Number?, limit: Cardinal) async throws(Job.Refusal) -> Job.Page<Job.Amendment>
+            func claims(job: Job.Number, after: Job.Claim.Number?, limit: Cardinal) async throws(Job.Refusal) -> Job.Page<Job.Claim>
+            func reports(job: Job.Number, after: Job.Report.Number?, limit: Cardinal) async throws(Job.Refusal) -> Job.Page<Job.Report>
             func question(number: Job.Question.Number) async throws(Job.Refusal) -> Job.Question
-            func questions(open: Bool, after: Job.Question.Number?, limit: Cardinal) async throws(Job.Refusal) -> SQL.Page<Job.Question>
+            func questions(open: Bool, after: Job.Question.Number?, limit: Cardinal) async throws(Job.Refusal) -> Job.Page<Job.Question>
         }
     }
 }

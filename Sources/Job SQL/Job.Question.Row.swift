@@ -1,3 +1,4 @@
+public import Job
 import Product_Macro
 public import SQL
 import SQL_Macros

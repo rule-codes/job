@@ -1,5 +1,6 @@
 public import Job
 import Job_Pause
+import Job_SQL
 import Job_Schema
 import Job_Store
 import Time
@@ -10,7 +11,7 @@ extension Job.Laws {
             try await f.write { c, m throws(Job.Refusal) in try Job.Write.pause("place", of: target, reason: reason, until: until, by: "owner", at: m, on: c) }
         }
         func live() async throws(Job.Refusal) -> [Job.Pause.Number] {
-            try await f.read { c, m throws(ISO.`9075`.`3`.Error) in try Job.Pause.all.live(at: m).order { $0.number }.select { $0.number }.fetch.all(c) }
+            try await f.read { c, m throws(ISO.`9075`.`3`.Error) in try Job.Pause.Row.all.live(at: m).order { $0.number }.select { $0.number }.fetch.all(c) }
         }
         let open = try await pause("harbour")
         let short = try await pause("quay", until: try f.after(seconds: 60))
@@ -20,7 +21,7 @@ extension Job.Laws {
         found.expect(await f.refuses { () throws(Job.Refusal) in try await pause("quay", reason: " ") }, "a pause without a reason is kept")
         let job = try await f.job()
         let passages = try await f.write { c, m throws(Job.Refusal) in try Job.Write.pass([open.number, short.number], job: job.number, by: "one", why: "The boat sinks.", at: m, on: c) }
-        let kept = try await f.read { c, _ throws(ISO.`9075`.`3`.Error) in try Job.Pause.Passage.order { $0.pause }.fetch.all(c) }
+        let kept = try await f.read { c, _ throws(ISO.`9075`.`3`.Error) in try Job.Pause.Passage.Row.order { $0.pause }.fetch.all(c).map(\.passage) }
         found.expect(kept == passages && kept.count == 2, "who passed a pause, and why, does not read back")
         found.expect(
             await f.refuses { () throws(Job.Refusal) in try await f.write { c, m throws(Job.Refusal) in try Job.Write.pass([open.number], job: job.number, by: "one", why: "", at: m, on: c) } },

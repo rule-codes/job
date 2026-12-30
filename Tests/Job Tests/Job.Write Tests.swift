@@ -2,6 +2,7 @@ import Cardinal
 import ISO_9075_2
 import ISO_9075_3
 import Job
+import Job_SQL
 import Job_Schema
 import Job_Store
 import SQL
@@ -70,7 +71,7 @@ extension `Job.Write Tests` {
 
     static func write(_ job: Job, in store: Job.Store<SQLite.Database>) async throws {
         try await store.database.write(lifting: Job.Refusal.self) { c throws(Job.Refusal) in
-            try Job.Refusal.database { () throws(ISO.`9075`.`3`.Error) in try Job.insert { job }.execute(c) }
+            try Job.Refusal.database { () throws(ISO.`9075`.`3`.Error) in try Job.Row.insert { Job.Row(job) }.execute(c) }
         }
     }
 

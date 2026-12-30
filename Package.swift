@@ -13,6 +13,7 @@ let package = Package(
     ],
     products: [
         .library(name: "Job", targets: ["Job"]),
+        .library(name: "Job SQL", targets: ["Job SQL"]),
         .library(name: "Job Schema", targets: ["Job Schema"]),
         .library(name: "Job Store", targets: ["Job Store"]),
         .library(name: "Job Limit", targets: ["Job Limit"]),
@@ -24,7 +25,7 @@ let package = Package(
         .library(name: "Job Test Support", targets: ["Job Test Support"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/rule-codes/sql", branch: "main", traits: ["JSON", "Tagged"]),
+        .package(url: "https://github.com/rule-codes/sql", branch: "main", traits: ["Tagged"]),
         .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
         .package(url: "https://github.com/rule-codes/json", branch: "main", traits: ["Macros", "Tagged", "Time"]),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
@@ -51,8 +52,6 @@ let package = Package(
                 .product(name: "JSON Macros", package: "json"),
                 .product(name: "JSON Tagged", package: "json"),
                 .product(name: "JSON Time", package: "json"),
-                .product(name: "SQL", package: "sql"),
-                .product(name: "SQL Macros", package: "sql"),
                 .product(name: "Time", package: "time"),
                 .product(name: "Product Macro", package: "product"),
             ]
@@ -65,8 +64,6 @@ let package = Package(
                 .product(name: "JSON Macros", package: "json"),
                 .product(name: "JSON Time", package: "json"),
                 .product(name: "Product Macro", package: "product"),
-                .product(name: "SQL", package: "sql"),
-                .product(name: "SQL Macros", package: "sql"),
                 .product(name: "Time", package: "time"),
             ]
         ),
@@ -78,8 +75,6 @@ let package = Package(
                 .product(name: "JSON Macros", package: "json"),
                 .product(name: "JSON Time", package: "json"),
                 .product(name: "Product Macro", package: "product"),
-                .product(name: "SQL", package: "sql"),
-                .product(name: "SQL Macros", package: "sql"),
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Time", package: "time"),
             ]
@@ -88,6 +83,7 @@ let package = Package(
             name: "Job Follow",
             dependencies: [
                 .target(name: "Job"),
+                .target(name: "Job SQL"),
                 .product(name: "Product Macro", package: "product"),
                 .product(name: "SQL", package: "sql"),
                 .product(name: "SQL Macros", package: "sql"),
@@ -98,10 +94,7 @@ let package = Package(
         .target(
             name: "Job Check",
             dependencies: [
-                .target(name: "Job"),
-                .product(name: "SQL", package: "sql"),
-                .product(name: "SQL Macros", package: "sql"),
-                .product(name: "Time", package: "time"),
+                .target(name: "Job")
             ]
         ),
         .target(
@@ -111,6 +104,21 @@ let package = Package(
                 .product(name: "JSON", package: "json"),
                 .product(name: "JSON Macros", package: "json"),
                 .product(name: "JSON Time", package: "json"),
+                .product(name: "Tagged", package: "tagged"),
+                .product(name: "Time", package: "time"),
+            ]
+        ),
+        .target(
+            name: "Job SQL",
+            dependencies: [
+                .target(name: "Job"),
+                .target(name: "Job Limit"),
+                .target(name: "Job Pause"),
+                .target(name: "Job Check"),
+                .target(name: "Job Wave"),
+                .product(name: "ISO 9075-3", package: "iso-9075-3"),
+                .product(name: "JSON", package: "json"),
+                .product(name: "Product Macro", package: "product"),
                 .product(name: "SQL", package: "sql"),
                 .product(name: "SQL Macros", package: "sql"),
                 .product(name: "Tagged", package: "tagged"),
@@ -143,6 +151,7 @@ let package = Package(
             name: "Job Store",
             dependencies: [
                 .target(name: "Job"),
+                .target(name: "Job SQL"),
                 .target(name: "Job Limit"),
                 .target(name: "Job Pause"),
                 .target(name: "Job Follow"),
@@ -161,6 +170,7 @@ let package = Package(
             name: "Job Test Support",
             dependencies: [
                 .target(name: "Job"),
+                .target(name: "Job SQL"),
                 .target(name: "Job Limit"),
                 .target(name: "Job Pause"),
                 .target(name: "Job Follow"),
@@ -180,6 +190,7 @@ let package = Package(
             name: "Job Tests",
             dependencies: [
                 .target(name: "Job"),
+                .target(name: "Job SQL"),
                 .target(name: "Job API"),
                 .target(name: "Job Limit"),
                 .target(name: "Job Pause"),

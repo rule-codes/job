@@ -1,4 +1,5 @@
 public import Job
+import Job_SQL
 import Job_Schema
 import Job_Store
 import Time_Test_Support
@@ -55,12 +56,12 @@ extension Job.Laws {
         let numbers = [one.number, two.number]
         found.expect(numbers.sorted() == [1, 2], "reports written at the same moment do not each get a number of their own: \(numbers)")
         found.expect(try await f.reports(1).count == 2, "a report written at the same moment as another is lost")
-        found.expect(try await f.rows(of: Job.self) == 6, "a job added at the same moment as another is lost")
+        found.expect(try await f.rows(of: Job.Row.self) == 6, "a job added at the same moment as another is lost")
     }
 
     public static func J3<Database>(_ f: Fixture<Database>, _ found: inout Found) async throws(Job.Refusal) {
         found.expect(await f.refuses { () throws(Job.Refusal) in try await f.ledger.add(jobs: [Job.Wanted("Kept."), Job.Wanted("")]) }, "an adding with an empty text is kept")
-        found.expect(try await f.rows(of: Job.self) == 0, "a refused adding keeps a job")
+        found.expect(try await f.rows(of: Job.Row.self) == 0, "a refused adding keeps a job")
         let job = try await f.job()
         let moment = f.now
         let refused = await f.refusal { () throws(Job.Refusal) in
@@ -76,9 +77,9 @@ extension Job.Laws {
         }
         found.expect(refused == .unreadable("the caller refuses after the writes"), "the caller's refusal does not come back: \(String(describing: refused))")
         let tables = [
-            try await f.rows(of: Job.self), try await f.rows(of: Job.Claim.self), try await f.rows(of: Job.Amendment.Row.self),
+            try await f.rows(of: Job.Row.self), try await f.rows(of: Job.Claim.Row.self), try await f.rows(of: Job.Amendment.Row.self),
             try await f.rows(of: Job.Report.Row.self), try await f.rows(of: Job.Measure.Row.self), try await f.rows(of: Job.Question.Row.self),
-            try await f.rows(of: Job.Question.Waiting.self), try await f.rows(of: Job.Question.Answer.self),
+            try await f.rows(of: Job.Question.Waiting.self), try await f.rows(of: Job.Question.Answer.Row.self),
         ]
         found.expect(tables == [1, 0, 0, 0, 0, 0, 0, 0], "a write refused after it wrote keeps rows: \(tables)")
         found.expect(try await f.status(job.number).job.text == "Do the work.", "a write refused after it wrote keeps its text")

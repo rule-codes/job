@@ -1,3 +1,4 @@
+public import Job
 public import SQL
 public import Time
 
@@ -13,4 +14,4 @@ extension Job.Claim {
     }
 }
 
-extension Job.Claim.Definition: Job.Claim.Columns {}
+extension Job.Claim.Row.Definition: Job.Claim.Columns {}

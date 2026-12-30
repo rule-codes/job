@@ -1,5 +1,6 @@
 public import ISO_9075_3
 public import Job
+import Job_SQL
 public import Job_Schema
 public import SQL
 public import SQL_Migrations

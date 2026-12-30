@@ -1,4 +1,3 @@
-public import SQL
 public import Time
 
 extension Job {
@@ -18,11 +17,5 @@ extension Job.Refusal: CustomStringConvertible {
         case .unreadable(let reason): reason
         case .unavailable: "the ledger could not be read or written just now; try again"
         }
-    }
-}
-
-extension Job.Refusal: SQL.Failure {
-    public init(_ error: ISO.`9075`.`3`.Error) {
-        self = .unavailable
     }
 }

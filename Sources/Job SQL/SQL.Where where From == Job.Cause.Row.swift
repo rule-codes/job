@@ -1,4 +1,4 @@
-public import Job
+public import Job_Check
 public import SQL
 import SQL_Macros
 public import Time
@@ -9,10 +9,10 @@ extension SQL.Where where From == Job.Cause.Row {
     }
 
     public func open(at m: Time.Instant) -> Self {
-        self.where { row in !Job.where { $0.number.eq(row.job) && $0.reported([.accepted, .withdrawn], at: m) }.exists() }
+        self.where { row in !Job.Row.where { $0.number.eq(row.job) && $0.reported([.accepted, .withdrawn], at: m) }.exists() }
     }
 
     public func judged(with inputs: String, at m: Time.Instant) -> Self {
-        self.where { row in row.inputs.eq(inputs) && Job.where { $0.number.eq(row.job) && $0.reported([.accepted, .withdrawn], at: m) }.exists() }
+        self.where { row in row.inputs.eq(inputs) && Job.Row.where { $0.number.eq(row.job) && $0.reported([.accepted, .withdrawn], at: m) }.exists() }
     }
 }

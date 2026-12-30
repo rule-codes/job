@@ -1,6 +1,7 @@
 import Cardinal
 public import Job
 import Job_Pause
+import Job_SQL
 import Job_Schema
 import Job_Store
 
@@ -12,7 +13,7 @@ extension Job.Laws {
             try await f.write { c, m throws(Job.Refusal) in try Job.Write.halt(jobs, by: by, why: why, minutes: minutes, at: m, on: c) }
         }
         func live() async throws(Job.Refusal) -> [Job.Hold] {
-            try await f.read { c, m throws(ISO.`9075`.`3`.Error) in try Job.Hold.all.live(at: m).order { ($0.job, $0.by, $0.from) }.fetch.all(c) }
+            try await f.read { c, m throws(ISO.`9075`.`3`.Error) in try Job.Hold.Row.all.live(at: m).order { ($0.job, $0.by, $0.from) }.fetch.all(c).map(\.hold) }
         }
         let made = try await halt([second, first, first])
         found.expect(made.map(\.job) == [first, second], "a hold does not name each of its jobs once, in order: \(made)")

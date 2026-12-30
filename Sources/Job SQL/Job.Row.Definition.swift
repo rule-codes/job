@@ -1,10 +1,11 @@
+public import Job
 public import SQL
 import SQL_Macros
 public import Time
 
-extension Job.Definition {
+extension Job.Row.Definition {
     public func held(at m: Time.Instant) -> some SQL.Query.Expression<Bool> {
-        Job.Claim.where { $0.job.eq(number) }.live(at: m).exists()
+        Job.Claim.Row.where { $0.job.eq(number) }.live(at: m).exists()
     }
 
     public func reported(_ outcomes: [Job.Report.Outcome], at m: Time.Instant) -> some SQL.Query.Expression<Bool> {
@@ -46,7 +47,7 @@ extension Job.Definition {
     }
 
     public func holder(at m: Time.Instant) -> some SQL.Query.Expression<String?> {
-        Job.Claim.where { $0.job.eq(number) }.live(at: m).select { $0.by.max() }
+        Job.Claim.Row.where { $0.job.eq(number) }.live(at: m).select { $0.by.max() }
     }
 
     public func outcome(at m: Time.Instant) -> some SQL.Query.Expression<Job.Report.Outcome.RawRepresentation?> {

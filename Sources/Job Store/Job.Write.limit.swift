@@ -1,6 +1,7 @@
 public import ISO_9075_3
 public import Job
 public import Job_Limit
+import Job_SQL
 import SQL
 import SQL_Macros
 public import Time
@@ -17,7 +18,7 @@ extension Job.Write {
         guard value.map({ $0 >= 0 }) ?? true else { throw .unreadable("a limit is 0 or more, or none") }
         return try Job.Refusal.database { () throws(ISO.`9075`.`3`.Error) in
             let limit = Job.Limit(resource: resource, value: value, by: by, at: m)
-            try Job.Limit.insert { limit }.execute(c)
+            try Job.Limit.Row.insert { Job.Limit.Row(limit) }.execute(c)
             return limit
         }
     }

@@ -1,4 +1,5 @@
 public import Job
+import Job_SQL
 import Product_Macro
 public import SQL
 import SQL_Macros
@@ -17,7 +18,7 @@ extension Job {
 extension Job.Follow {
     public static func reached(from jobs: [Job.Number], at m: Time.Instant) -> some SQL.Statement<Job.Number> {
         SQL.With {
-            Job.where { $0.number.in(jobs) }.select { Reached.Columns(job: $0.number) }
+            Job.Row.where { $0.number.in(jobs) }.select { Reached.Columns(job: $0.number) }
                 .union(
                     Reached.join(Self.all) { reached, follow in reached.job.eq(follow.job) }
                         .where { _, follow in Declaration.stands(follow.job, follow.declaration, at: m) }

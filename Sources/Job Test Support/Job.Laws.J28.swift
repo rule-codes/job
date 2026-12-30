@@ -1,6 +1,7 @@
 import Cardinal
 public import Job
 import Job_Check
+import Job_SQL
 import Job_Schema
 import Job_Store
 import SQL

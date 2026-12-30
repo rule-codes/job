@@ -1,4 +1,5 @@
 public import Job
+import Job_SQL
 import Job_Schema
 import Job_Store
 import Job_Wave
@@ -15,7 +16,7 @@ extension Job.Laws {
             try await f.write { c, m throws(Job.Refusal) in try Job.Write.close(number, at: m, on: c) }
         }
         let wave = try await open()
-        let kept = try await f.read { c, _ throws(ISO.`9075`.`3`.Error) in try Job.Wave.where { $0.number.eq(wave.number) }.fetch.one(c) }
+        let kept = try await f.read { c, _ throws(ISO.`9075`.`3`.Error) in try Job.Wave.Row.where { $0.number.eq(wave.number) }.fetch.one(c)?.wave }
         found.expect(kept == wave && wave.issue == issue && wave.closed == nil, "a wave does not read back as it was opened")
         found.expect(await f.refuses { () throws(Job.Refusal) in try await open(" ") }, "a wave without a title is opened")
         let both = try await f.together({ () throws(Job.Refusal) in try await open("One") }, and: { () throws(Job.Refusal) in try await open("Two") })

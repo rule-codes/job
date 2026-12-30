@@ -1,6 +1,7 @@
 public import ISO_9075_3
 public import Job
 import Job_Follow
+import Job_SQL
 import SQL
 import SQL_Macros
 public import Time
@@ -8,7 +9,7 @@ public import Time
 extension Job.Read {
     public static func unknown(among jobs: [Job.Number], on c: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(Job.Refusal) -> Job.Number? {
         guard !jobs.isEmpty else { return nil }
-        let known = try Job.Refusal.database { () throws(ISO.`9075`.`3`.Error) in try Job.where { $0.number.in(jobs) }.select { $0.number }.fetch.all(c) }
+        let known = try Job.Refusal.database { () throws(ISO.`9075`.`3`.Error) in try Job.Row.where { $0.number.in(jobs) }.select { $0.number }.fetch.all(c) }
         return jobs.filter { !known.contains($0) }.min()
     }
 

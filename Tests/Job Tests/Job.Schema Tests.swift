@@ -5,6 +5,7 @@ import Job_Check
 import Job_Follow
 import Job_Limit
 import Job_Pause
+import Job_SQL
 import Job_Schema
 import Job_Wave
 import PostgreSQL
@@ -69,29 +70,29 @@ extension `Job.Schema Tests` {
 
     static var declared: [Table] {
         sorted([
-            table(of: Job.self),
+            table(of: Job.Row.self),
             table(of: Job.Amendment.Row.self),
-            table(of: Job.Claim.self),
+            table(of: Job.Claim.Row.self),
             table(of: Job.Report.Row.self),
             table(of: Job.Measure.Row.self),
             table(of: Job.Question.Row.self),
             table(of: Job.Question.Waiting.self),
-            table(of: Job.Question.Answer.self),
+            table(of: Job.Question.Answer.Row.self),
             table(of: Job.Question.Ending.self),
         ])
     }
 
     static var concepts: [Table] {
-        let limits = table(of: Job.Limit.self)
+        let limits = table(of: Job.Limit.Row.self)
         return [
             Table(name: limits.name, columns: limits.columns + [Column(name: "bound", nullable: true)]),
-            table(of: Job.Pause.self),
-            table(of: Job.Pause.Passage.self),
-            table(of: Job.Hold.self),
+            table(of: Job.Pause.Row.self),
+            table(of: Job.Pause.Passage.Row.self),
+            table(of: Job.Hold.Row.self),
             table(of: Job.Follow.Declaration.self),
             table(of: Job.Follow.self),
             table(of: Job.Cause.Row.self),
-            table(of: Job.Wave.self),
+            table(of: Job.Wave.Row.self),
         ]
     }
 

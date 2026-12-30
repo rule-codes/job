@@ -1,6 +1,7 @@
 public import ISO_9075_3
 public import Job
 public import Job_Follow
+import Job_SQL
 import SQL
 import SQL_Macros
 public import Time

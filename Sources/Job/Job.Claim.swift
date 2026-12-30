@@ -3,22 +3,19 @@ public import JSON
 public import JSON_Macros
 internal import JSON_Time
 import Product_Macro
-public import SQL
-import SQL_Macros
 public import Time
 
 extension Job {
     @Memberwise
-    @Table("ledgerClaims")
     @Coded
-    public struct Claim: SQL.Table, JSON.Coded, Hashable, Sendable {
+    public struct Claim: JSON.Coded, Hashable, Sendable {
         public let job: Job.Number
         public let number: Number
         public let by: String
-        @Column(as: Time.Instant.Offset<Time.Epoch.Unix, Time.Second>.self) public let claimed: Time.Instant
-        @Column(as: Time.Instant.Offset<Time.Epoch.Unix, Time.Second>.self) public let until: Time.Instant
-        @Default(nil) @Column(as: Time.Instant.Offset<Time.Epoch.Unix, Time.Second>?.self) public let released: Time.Instant?
-        @Default(nil) @Column(as: Time.Instant.Offset<Time.Epoch.Unix, Time.Second>?.self) public let renewed: Time.Instant?
+        public let claimed: Time.Instant
+        public let until: Time.Instant
+        @Default(nil) public let released: Time.Instant?
+        @Default(nil) public let renewed: Time.Instant?
     }
 }
 
