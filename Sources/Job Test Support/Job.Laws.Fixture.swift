@@ -118,6 +118,22 @@ extension Job.Laws.Fixture {
         try await ledger.reports(job: job, after: nil, limit: 100).rows
     }
 
+    public func write<Value: Sendable>(
+        _ body: @escaping @Sendable (borrowing Database.Connection, Time.Instant) throws(Job.Refusal) -> Value
+    ) async throws(Job.Refusal) -> Value {
+        let moment = now
+        return try await database.write(lifting: Job.Refusal.self) { connection throws(Job.Refusal) in try body(connection, moment) }
+    }
+
+    public func read<Value: Sendable>(
+        _ body: @escaping @Sendable (borrowing Database.Connection, Time.Instant) throws(ISO.`9075`.`3`.Error) -> Value
+    ) async throws(Job.Refusal) -> Value {
+        let moment = now
+        return try await database.read(lifting: Job.Refusal.self) { connection throws(Job.Refusal) in
+            try Job.Refusal.database { () throws(ISO.`9075`.`3`.Error) in try body(connection, moment) }
+        }
+    }
+
     func rows<Table: SQL.Table>(of table: Table.Type) async throws(Job.Refusal) -> Int {
         try await database.read(lifting: Job.Refusal.self) { c throws(Job.Refusal) in
             try Job.Refusal.database { () throws(ISO.`9075`.`3`.Error) in Int(clamping: try Table.all.fetch.count(c)) }

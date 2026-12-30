@@ -1,7 +1,12 @@
 import Foundation
 import ISO_9075_11
 import Job
+import Job_Check
+import Job_Follow
+import Job_Limit
+import Job_Pause
 import Job_Schema
+import Job_Wave
 import PostgreSQL
 import PostgreSQL_SQL
 import PostgreSQL_Test_Support
@@ -16,10 +21,17 @@ import Testing
     @Test func `the lock names every migration in the order it runs, and none has changed since`() async throws {
         let root = String(#filePath).split(separator: "/", omittingEmptySubsequences: false).dropLast(3).joined(separator: "/")
         let locked = try String(contentsOfFile: "\(root)/Sources/Job Schema/Migrations.lock", encoding: .utf8)
-        let migrator = Job.Schema.migrator(for: SQL.Recording.self)
+        let migrator = Job.Schema.migrator(for: SQL.Recording.self, with: Set(Job.Schema.Concept.allCases))
         let violations = try await SQL_Test_Support::Laws.violations(of: migrator, locked: locked)
         let lock = try await SQL_Test_Support::Laws.lock(of: migrator)
         #expect(violations.isEmpty, "Migrations.lock should read:\n\(lock)")
+    }
+
+    @Test func `a fresh SQLite database holds the tables of every concept`() async throws {
+        let database = try SQLite.Database()
+        try await Job.Schema.migrator(for: SQLite.Database.self, with: Set(Job.Schema.Concept.allCases)).migrate(database)
+        let migrated = try await database.schema().tables.filter { $0.name != "_sql_migrations" }
+        #expect(Self.sorted(migrated) == Self.sorted(Self.declared + Self.concepts))
     }
 
     @Test func `a fresh SQLite database holds the tables the ledger reads and writes`() async throws {
@@ -67,6 +79,20 @@ extension `Job.Schema Tests` {
             table(of: Job.Question.Answer.self),
             table(of: Job.Question.Ending.self),
         ])
+    }
+
+    static var concepts: [Table] {
+        let limits = table(of: Job.Limit.self)
+        return [
+            Table(name: limits.name, columns: limits.columns + [Column(name: "bound", nullable: true)]),
+            table(of: Job.Pause.self),
+            table(of: Job.Pause.Passage.self),
+            table(of: Job.Hold.self),
+            table(of: Job.Follow.Declaration.self),
+            table(of: Job.Follow.self),
+            table(of: Job.Cause.Row.self),
+            table(of: Job.Wave.self),
+        ]
     }
 
     static func table<Record: SQL.Table>(of record: Record.Type) -> Table {

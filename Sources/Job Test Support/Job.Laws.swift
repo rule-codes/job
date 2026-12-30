@@ -17,7 +17,11 @@ extension Job.Laws {
     ) async -> [String: [String]] {
         var found: [String: [String]] = [:]
         for (rule, law) in all(of: Database.self) {
-            let violations = await run(law, installed: rule != "J20", on: make)
+            let violations = await run(law, installing: rule != "J20" ? [] : nil, on: make)
+            if !violations.isEmpty { found[rule] = violations }
+        }
+        for (rule, law) in concepts(of: Database.self) {
+            let violations = await run(law, installing: Set(Job.Schema.Concept.allCases), on: make)
             if !violations.isEmpty { found[rule] = violations }
         }
         return found
@@ -31,17 +35,21 @@ extension Job.Laws {
         ]
     }
 
+    public static func concepts<Database: ISO.`9075`.`3`.Database>(of database: Database.Type = Database.self) -> [(rule: String, law: Law<Database>)] {
+        [("J24", J24), ("J25", J25), ("J26", J26), ("J27", J27), ("J28", J28), ("J29", J29), ("J30", J30)]
+    }
+
     static func run<Database: ISO.`9075`.`3`.Database>(
         _ law: Law<Database>,
-        installed: Bool,
+        installing concepts: Set<Job.Schema.Concept>?,
         on make: @Sendable () async -> Database?
     ) async -> [String] {
         guard let database = await make() else { return ["no database could be made"] }
         let clock = Clock(start)
         let store = Job.Store(database, now: { clock.now })
-        if installed {
+        if let concepts {
             do throws(SQL.Migrator<Database>.Error) {
-                try await store.install()
+                try await store.install(with: concepts)
             } catch {
                 return ["the schema did not install: \(error)"]
             }

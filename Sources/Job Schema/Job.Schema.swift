@@ -51,9 +51,21 @@ extension Job.Schema {
         ]
     }
 
-    public static func migrator<Database: ISO.`9075`.`3`.Database>(
+    public static func migrations<Database: ISO.`9075`.`3`.Database>(
+        of concepts: Set<Concept>,
         for database: Database.Type = Database.self
+    ) -> [SQL.Migration<Database.Connection>] {
+        Concept.allCases.filter(concepts.contains).map { concept in
+            SQL.Migration(name: "Job \(concept.rawValue) 1") { (connection: borrowing Database.Connection) throws(ISO.`9075`.`3`.Error) in
+                for statement in concept.statements { _ = try connection.execute(statement) }
+            }
+        }
+    }
+
+    public static func migrator<Database: ISO.`9075`.`3`.Database>(
+        for database: Database.Type = Database.self,
+        with concepts: Set<Concept> = []
     ) -> SQL.Migrator<Database> {
-        SQL.Migrator<Database>(migrations(for: Database.self))
+        SQL.Migrator<Database>(migrations(for: Database.self) + migrations(of: concepts, for: Database.self))
     }
 }

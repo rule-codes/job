@@ -1,6 +1,6 @@
 public import ISO_9075_3
 public import Job
-import Job_Schema
+public import Job_Schema
 public import SQL
 public import SQL_Migrations
 public import Time
@@ -18,8 +18,8 @@ extension Job {
 }
 
 extension Job.Store {
-    public func install() async throws(SQL.Migrator<Database>.Error) {
-        try await Job.Schema.migrator(for: Database.self).migrate(database)
+    public func install(with concepts: Set<Job.Schema.Concept> = []) async throws(SQL.Migrator<Database>.Error) {
+        try await Job.Schema.migrator(for: Database.self, with: concepts).migrate(database)
     }
 
     func write<Value: Sendable>(

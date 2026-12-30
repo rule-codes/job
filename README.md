@@ -12,6 +12,11 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.product(name: "Job", package: "job")`
 - `.product(name: "Job Schema", package: "job")`
 - `.product(name: "Job Store", package: "job")`
+- `.product(name: "Job Limit", package: "job")`
+- `.product(name: "Job Pause", package: "job")`
+- `.product(name: "Job Follow", package: "job")`
+- `.product(name: "Job Check", package: "job")`
+- `.product(name: "Job Wave", package: "job")`
 - `.product(name: "Job API", package: "job")`
 - `.product(name: "Job Test Support", package: "job")`
 
@@ -48,6 +53,11 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 - `Job` (library)
 - `Job Schema` (library)
 - `Job Store` (library)
+- `Job Limit` (library)
+- `Job Pause` (library)
+- `Job Follow` (library)
+- `Job Check` (library)
+- `Job Wave` (library)
 - `Job API` (library)
 - `Job Test Support` (library)
 
@@ -96,9 +106,44 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 - `Job.Status` (struct)
 - `Job.Wanted` (struct)
 
+### Job_Limit
+
+- `Job.Limit` (struct)
+
+### Job_Pause
+
+- `Job.Hold` (struct)
+- `Job.Pause` (struct)
+- `Job.Pause.Number` (typealias)
+- `Job.Pause.Passage` (struct)
+
+### Job_Follow
+
+- `Job.Follow` (struct)
+- `Job.Follow.Declaration` (struct)
+- `Job.Follow.Declaration.Number` (typealias)
+
+### Job_Check
+
+- `Job.Cause` (struct)
+- `Job.Cause.Made` (struct)
+- `Job.Cause.Row` (struct)
+- `Job.Check` (struct)
+- `Job.Check.Plan` (struct)
+- `Job.Check.Row` (struct)
+- `Job.Check.Seen` (struct)
+- `Job.Check.Wanted` (struct)
+
+### Job_Wave
+
+- `Job.Wave` (struct)
+- `Job.Wave.Issue` (struct)
+- `Job.Wave.Number` (typealias)
+
 ### Job_Schema
 
 - `Job.Schema` (enum)
+- `Job.Schema.Concept` (enum)
 
 ### Job_Store
 
@@ -140,5 +185,7 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 
 - A meaning for `by`, the text of who wrote a row: a product gives it one.
 - What a product knows about a job besides what the ledger holds: that is a table of the product's own, keyed by the job's number. Every table of the ledger has a name that starts with `ledger`.
+- Which jobs a wave holds: that is the product's table, for it says more of a job than its wave.
+- Whether a job has landed: the ledger holds the outcomes `accepted` and `reopened`, and the product decides them from its own evidence.
 - Deleting: the ledger has no operation that deletes what was written.
 - A time of adding for a job that has none: a read as it stood at a moment counts such a job as already there.
