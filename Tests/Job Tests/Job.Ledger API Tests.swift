@@ -76,14 +76,17 @@ import Time
     }
 
     @Test(arguments: [
-        (Job.Refusal.notFound, #"{"refusal":"notFound"}"#),
-        (.held(by: "writer", until: Time.Instant(secondsSinceUnixEpoch: 1)), #"{"refusal":"held","by":"writer","until":1}"#),
-        (.unreadable("why"), #"{"refusal":"unreadable","reason":"why"}"#),
-        (.unavailable, #"{"refusal":"unavailable"}"#),
+        (Job.Refusal.notFound, #"{"refusal":"notFound","by":null,"until":null,"reason":null}"#, #"{"refusal":"notFound"}"#),
+        (.held(by: "writer", until: Time.Instant(secondsSinceUnixEpoch: 1)), #"{"refusal":"held","by":"writer","until":1,"reason":null}"#, #"{"refusal":"held","by":"writer","until":1}"#),
+        (.unreadable("why"), #"{"refusal":"unreadable","by":null,"until":null,"reason":"why"}"#, #"{"refusal":"unreadable","reason":"why"}"#),
+        (.unavailable, #"{"refusal":"unavailable","by":null,"until":null,"reason":null}"#, #"{"refusal":"unavailable"}"#),
     ])
-    func `a refusal is sent and read back`(refusal: Job.Refusal, text: String) throws {
-        #expect(try refusal.jsonString() == text)
+    func `a refusal is sent whole, and read back also without its empty members`(refusal: Job.Refusal, text: String, short: String) throws {
+        var sent: [UInt8] = []
+        try Job.Refusal.coder.serialize(refusal, into: &sent)
+        #expect(String(decoding: sent, as: UTF8.self) == text)
         #expect(try Job.Refusal(jsonString: text) == refusal)
+        #expect(try Job.Refusal(jsonString: short) == refusal)
     }
 
     @Test func `a transport failure is an unavailable ledger and an unreadable request is said to be one`() {
