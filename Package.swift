@@ -94,7 +94,8 @@ let package = Package(
         .target(
             name: "Job Check",
             dependencies: [
-                .target(name: "Job")
+                .target(name: "Job"),
+                .product(name: "Product Macro", package: "product"),
             ]
         ),
         .target(
@@ -106,6 +107,7 @@ let package = Package(
                 .product(name: "JSON Time", package: "json"),
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Time", package: "time"),
+                .product(name: "Product Macro", package: "product"),
             ]
         ),
         .target(

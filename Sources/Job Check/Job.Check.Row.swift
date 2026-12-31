@@ -1,20 +1,14 @@
 public import Job
+import Product_Macro
 
 extension Job.Check {
+    @Memberwise
     public struct Row: Hashable, Sendable {
         public let subject: Subject
         public let cause: Job.Cause
         public let text: String
-        public let evidence: [String]
-        public let again: String?
-
-        public init(subject: Subject, cause: Job.Cause, text: String, evidence: [String] = [], again: String? = nil) {
-            self.subject = subject
-            self.cause = cause
-            self.text = text
-            self.evidence = evidence
-            self.again = again
-        }
+        @Default([]) public let evidence: [String]
+        @Default(nil) public let again: String?
     }
 }
 
