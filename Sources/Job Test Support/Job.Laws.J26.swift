@@ -31,6 +31,9 @@ extension Job.Laws {
         found.expect(lifted.map(\.job) == [first] && lifted.first?.by == "two", "who lifts holds ends another's, or is told of one that was not there")
         let left = try await live()
         found.expect(!left.contains { $0.by == "two" }, "a lifted hold stands")
+        _ = try await halt([second])
+        let both = try await f.write { c, m throws(Job.Refusal) in try Job.Write.lift([second, first], by: "one", at: m, on: c) }
+        found.expect(both.map(\.job) == [first, second], "what a holder lifts is not told in the order of its jobs: \(both)")
         found.expect(await f.refuses { () throws(Job.Refusal) in try await halt([first], minutes: 0) }, "a hold of no time is kept")
         found.expect(await f.refuses { () throws(Job.Refusal) in try await halt([first], minutes: 527_041) }, "a hold longer than the longest is kept")
         found.expect(await f.refuses { () throws(Job.Refusal) in try await halt([]) }, "a hold of no job is kept")
