@@ -1,7 +1,7 @@
 public import Time
 
 extension Job {
-    public enum Refusal: Swift.Error, Hashable, Sendable {
+    public enum Refusal: Swift.Error, Hashable {
         case notFound
         case held(by: String, until: Time.Instant)
         case unreadable(String)
