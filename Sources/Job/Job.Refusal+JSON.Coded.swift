@@ -23,3 +23,7 @@ extension Job.Refusal.Coder {
 extension Job.Refusal: JSON.Coded {
     public static var coder: Coder { Coder() }
 }
+
+extension Job.Refusal.Coder: Swift.Sendable {}
+extension Job.Refusal.Coder: Swift.Equatable {}
+extension Job.Refusal.Coder: Swift.Hashable {}
