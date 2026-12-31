@@ -1,3 +1,4 @@
+import Cardinal
 public import Job
 import Job_Limit
 import Job_SQL
@@ -20,8 +21,8 @@ extension Job.Laws {
         let earlier = try await f.read { c, _ throws(ISO.`9075`.`3`.Error) in try Job.Limit.Row.all.standing(of: "starts", at: first.at).fetch.one(c)?.limit }
         found.expect(earlier == first, "a limit set later stands at a moment before it")
         found.expect(
-            await f.refuses { () throws(Job.Refusal) in try await f.write { c, m throws(Job.Refusal) in try Job.Write.limit("starts", to: -1, by: "owner", at: m, on: c) } },
-            "a limit below 0 is kept"
+            await f.refuses { () throws(Job.Refusal) in try await f.write { c, m throws(Job.Refusal) in try Job.Write.limit("starts", to: Cardinal(UInt.max), by: "owner", at: m, on: c) } },
+            "a limit above what the ledger holds is kept"
         )
         found.expect(
             await f.refuses { () throws(Job.Refusal) in try await f.write { c, m throws(Job.Refusal) in try Job.Write.limit(" ", to: 1, by: "owner", at: m, on: c) } },

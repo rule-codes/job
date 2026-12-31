@@ -6,7 +6,7 @@ extension Job.Wave.Issue {
     @Selection
     public struct Row: SQL.Table, Hashable, Sendable {
         @Column("repository") public let tracker: String
-        @Column("issue") public let number: Int
+        @Column("issue") public let number: Job.Wave.Issue.Number
 
         public init(_ issue: Job.Wave.Issue) {
             tracker = issue.tracker
