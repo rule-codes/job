@@ -10,10 +10,11 @@ import Model_Context_Protocol_Interface
 import Model_Context_Protocol_Server
 import SQLite
 import SQLite_SQL
+import Standard_Library_Extensions_Test_Support
 import Testing
 import Time
 
-@Suite(.timeLimit(.minutes(1))) struct `Job.Ledger API Tests` {
+@Suite(.hang) struct `Job.Ledger API Tests` {
     @Test func `each read sent through the transport equals the store's answer called directly`() async throws {
         let store = Job.Store(try SQLite.Database(configuration: .init()), now: { Time.Instant(secondsSinceUnixEpoch: 1_800_000_000) })
         try await store.install()

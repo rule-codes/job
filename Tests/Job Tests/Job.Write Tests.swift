@@ -8,11 +8,12 @@ import Job_Store
 import SQL
 import SQLite
 import SQLite_SQL
+import Standard_Library_Extensions_Test_Support
 import Synchronization
 import Testing
 import Time
 
-@Suite(.timeLimit(.minutes(1))) struct `Job.Write Tests` {
+@Suite(.hang) struct `Job.Write Tests` {
     @Test func `a job is not added after the largest number, and none of its adding is kept`() async throws {
         let store = try await Self.store()
         try await Self.write(Job(number: Job.Number(.max - 1), text: "Last but one.", added: nil), in: store)

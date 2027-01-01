@@ -40,6 +40,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/interface", branch: "main"),
         .package(url: "https://github.com/rule-codes/sqlite", branch: "main", traits: ["SQL"]),
         .package(url: "https://github.com/rule-codes/postgresql", branch: "main", traits: ["Socket"]),
+        .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
     ],
     targets: [
         .target(
@@ -219,6 +220,7 @@ let package = Package(
                 .product(name: "ISO 9075-2", package: "iso-9075-2"),
                 .product(name: "ISO 9075-3", package: "iso-9075-3"),
                 .product(name: "ISO 9075-11", package: "iso-9075-11"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ]
         ),
     ],

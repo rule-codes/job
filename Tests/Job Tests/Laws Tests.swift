@@ -8,10 +8,11 @@ import PostgreSQL_SQL
 import PostgreSQL_Test_Support
 import SQLite
 import SQLite_SQL
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 extension Job.Laws {
-    @Suite(.timeLimit(.minutes(5))) struct Integration {
+    @Suite(.hang) struct Integration {
         @Test func `hold on SQLite`() async {
             let found = await Job.Laws.violations { () -> SQLite.Database? in
                 do {

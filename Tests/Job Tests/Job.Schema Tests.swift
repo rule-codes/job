@@ -16,9 +16,10 @@ import SQL_Migrations
 import SQL_Test_Support
 import SQLite
 import SQLite_SQL
+import Standard_Library_Extensions_Test_Support
 import Testing
 
-@Suite(.timeLimit(.minutes(1))) struct `Job.Schema Tests` {
+@Suite(.hang) struct `Job.Schema Tests` {
     @Test func `the lock names every migration in the order it runs, and none has changed since`() async throws {
         let root = String(#filePath).split(separator: "/", omittingEmptySubsequences: false).dropLast(3).joined(separator: "/")
         let locked = try String(contentsOfFile: "\(root)/Sources/Job Schema/Migrations.lock", encoding: .utf8)

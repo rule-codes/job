@@ -1,9 +1,10 @@
 import JSON
 import Job
+import Standard_Library_Extensions_Test_Support
 import Testing
 import Time
 
-@Suite(.timeLimit(.minutes(1))) struct `Job.Report.Waits Tests` {
+@Suite(.hang) struct `Job.Report.Waits Tests` {
     @Test(arguments: [
         ("job 7", Job.Report.Waits.job(7)), ("question 8", .question(8)),
         ("date 1800000000", .date(Time.Instant(secondsSinceUnixEpoch: 1_800_000_000))), ("working on the second page", .working("on the second page")),
