@@ -83,8 +83,7 @@ import Time
         (.unavailable, #"{"refusal":"unavailable","by":null,"until":null,"reason":null}"#, #"{"refusal":"unavailable"}"#),
     ])
     func `a refusal is sent whole, and read back also without its empty members`(refusal: Job.Refusal, text: String, short: String) throws {
-        var sent: [UInt8] = []
-        try Job.Refusal.coder.serialize(refusal, into: &sent)
+        let sent: [Byte] = try Job.Refusal.coder.serialize(refusal)
         #expect(String(decoding: sent, as: UTF8.self) == text)
         #expect(try Job.Refusal(jsonString: text) == refusal)
         #expect(try Job.Refusal(jsonString: short) == refusal)
@@ -135,9 +134,7 @@ import Time
 
 extension `Job.Ledger API Tests` {
     static func written(_ refusal: Job.Refusal) throws(JSON.Error) -> [Byte] {
-        var bytes: [UInt8] = []
-        try Job.Refusal.coder.serialize(refusal, into: &bytes)
-        return bytes.map { Byte($0) }
+        try Job.Refusal.coder.serialize(refusal)
     }
 
     static func read(_ bytes: [Byte]) throws(JSON.Error) -> Job.Refusal { try Job.Refusal.coder.parse(bytes.span) }
