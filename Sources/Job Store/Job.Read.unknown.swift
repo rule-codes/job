@@ -10,7 +10,7 @@ extension Job.Read {
     public static func unknown(among jobs: [Job.Number], on c: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(Job.Refusal) -> Job.Number? {
         guard !jobs.isEmpty else { return nil }
         let known = try Job.Refusal.database { () throws(ISO.`9075`.`3`.Error) in try Job.Row.where { $0.number.in(jobs) }.select { $0.number }.fetch.all(c) }
-        return jobs.filter { !known.contains($0) }.min()
+        return jobs.lazy.filter { !known.contains($0) }.min()
     }
 
     public static func circle(
