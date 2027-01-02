@@ -124,7 +124,6 @@ let package = Package(
                 .product(name: "Product Macro", package: "product"),
                 .product(name: "SQL", package: "sql"),
                 .product(name: "SQL Macros", package: "sql"),
-                .product(name: "Tagged", package: "tagged"),
                 .product(name: "Time", package: "time"),
             ]
         ),
@@ -183,7 +182,6 @@ let package = Package(
                 .target(name: "Job Store"),
                 .product(name: "Time Test Support", package: "time"),
                 .product(name: "Cardinal", package: "cardinal"),
-                .product(name: "ISO 9075-3", package: "iso-9075-3"),
                 .product(name: "ISO 9075-11 Test Support", package: "iso-9075-11"),
                 .product(name: "SQL", package: "sql"),
                 .product(name: "SQL Macros", package: "sql"),
